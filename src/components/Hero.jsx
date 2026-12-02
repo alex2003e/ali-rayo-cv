@@ -46,7 +46,7 @@ export default function Hero() {
         <h1>{t(ui.h1a)}<span>{t(ui.h1b)}</span></h1>
         <p className="lead">{t(ui.lead)}</p>
         <div className="actions">
-          <a className="btn primary" href="#trabajo">{t(ui.seeWork)}</a>
+          <a className="btn primary" href="#homepower">{t(ui.seeWork)}</a>
           <a className="btn" href={CV_URL} download="CV-Ali-Rayo-Backend.pdf"><DownloadIcon />{t(ui.downloadCv)}</a>
         </div>
       </div>

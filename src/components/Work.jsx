@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { useLang } from '../i18n.jsx';
 import { projects, ui } from '../data.js';
+import { personalExtras } from '../company.js';
 
 // El detalle de cada proyecto se descarga solo cuando alguien abre uno.
 const ProjectDialog = lazy(() => import('./ProjectDialog.jsx'));
@@ -104,7 +105,8 @@ function Card({ project, onOpen }) {
 export default function Work() {
   const { t } = useLang();
   const [openId, setOpenId] = useState(null);
-  const project = projects.find((p) => p.id === openId);
+  const found = projects.find((p) => p.id === openId);
+  const project = found && { ...found, ...(personalExtras[found.id] || {}) };
 
   return (
     <section className="wrap sec" id="trabajo" aria-labelledby="h-trabajo">

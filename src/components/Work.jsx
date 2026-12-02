@@ -115,7 +115,7 @@ export default function Work() {
         <p>{t(ui.workSub)}</p>
       </div>
       <div className="bento">
-        {projects.map((p) => <Card key={p.id} project={p} onOpen={setOpenId} />)}
+        {projects.filter((p) => p.id !== 'migration').map((p) => <Card key={p.id} project={p} onOpen={setOpenId} />)}
       </div>
       {project && (
         <Suspense fallback={null}>

@@ -2,9 +2,9 @@ import { useLang } from '../i18n.jsx';
 import { useActiveSection } from '../hooks.js';
 import { ui } from '../data.js';
 
-const SECTIONS = ['homepower', 'trabajo', 'capas', 'demo', 'contacto'];
-const LABELS = { homepower: 'company', trabajo: 'work', capas: 'layers', demo: 'demo', contacto: 'contact' };
-const ALWAYS = new Set(['homepower', 'contacto']);
+const SECTIONS = ['empresas', 'trabajo', 'capas', 'demo', 'contacto'];
+const LABELS = { empresas: 'company', trabajo: 'work', capas: 'layers', demo: 'demo', contacto: 'contact' };
+const ALWAYS = new Set(['empresas', 'contacto']);
 
 export function Logo() {
   return (

@@ -6,13 +6,16 @@
 // Un carril es una lista de nodos; { fan: [...] } dibuja varios nodos en paralelo.
 
 export const companyUi = {
-  nav: { es: 'Home Power', en: 'Home Power' },
-  title: { es: 'En producción en Home Power', en: 'In production at Home Power' },
+  title: { es: 'Proyectos en empresas', en: 'Work at companies' },
   sub: {
-    es: 'Desde julio de 2025 construyo y mantengo los sistemas de una empresa de energía solar: su plataforma Odoo, el cotizador, la identidad de usuarios y la app de clientes. Los repositorios son privados; aquí está qué hace cada sistema y qué parte hice yo.',
-    en: 'Since July 2025 I’ve been building and maintaining the systems of a solar energy company: its Odoo platform, the quoting tool, user identity and the customer app. The repositories are private; here is what each system does and which part I built.',
+    es: 'Sistemas reales que construí y mantengo como empleado. Los repositorios son privados; aquí está qué hace cada sistema y qué parte hice yo.',
+    en: 'Real systems I built and maintain as an employee. The repositories are private; here is what each system does and which part I built.',
   },
-  chartTitle: { es: 'Mis commits por sistema', en: 'My commits per system' },
+  companies: [
+    { id: 'homepower', name: 'Home Power Colombia', when: { es: 'Jul 2025 – hoy · energía solar', en: 'Jul 2025 – present · solar energy' } },
+    { id: 'mv', name: 'Mercadeo Virtual', when: { es: 'Jun 2022 – Ene 2025 · mercadeo', en: 'Jun 2022 – Jan 2025 · marketing' } },
+  ],
+  chartTitle: { es: 'Mis commits por sistema en Home Power', en: 'My commits per system at Home Power' },
   chartNote: {
     es: 'Commits en las ramas principales de los repositorios de la empresa, según la búsqueda de GitHub. Cifras redondeadas hacia abajo.',
     en: 'Commits on the main branches of the company repositories, per GitHub search. Rounded down.',
@@ -23,12 +26,12 @@ export const companyUi = {
   exampleNote: { es: 'Datos ficticios y nombres simplificados.', en: 'Fictional data and simplified names.' },
   live: { es: 'Ver en línea', en: 'See it live' },
   liveNote: { es: 'Es una herramienta interna: el enlace abre la pantalla de acceso.', en: 'It’s an internal tool: the link opens the sign-in screen.' },
-  privateNote: { es: 'Código privado de Home Power Colombia. Puedo explicarlo a fondo en una entrevista.', en: 'Private Home Power Colombia code. Happy to walk through it in an interview.' },
+  privateNote: { es: 'Código privado de la empresa. Puedo explicarlo a fondo en una entrevista.', en: 'Private company code. Happy to walk through it in an interview.' },
 };
 
 export const companyProjects = [
   {
-    id: 'hp-odoo', size: 'full', commits: 680,
+    co: 'homepower', id: 'hp-odoo', size: 'full', commits: 680,
     title: { es: 'Plataforma Odoo', en: 'Odoo platform' },
     tag: { es: 'Mi mayor aporte', en: 'My biggest contribution' },
     short: {
@@ -80,7 +83,7 @@ GET /files/sign?key=zoho/D-1042/contrato.pdf
     },
   },
   {
-    id: 'hp-quote', commits: 170,
+    co: 'homepower', id: 'hp-quote', commits: 170,
     title: { es: 'Cotizador solar y firma de contratos', en: 'Solar quoting and contract signing' },
     tag: { es: 'En producción', en: 'In production' },
     short: { es: 'Cotiza el sistema solar, calcula la comisión y genera el contrato en PDF para firma digital.', en: 'Quotes the solar system, works out the commission and generates the PDF contract for e-signature.' },
@@ -117,7 +120,7 @@ POST /contracts/sign
     },
   },
   {
-    id: 'hp-app', commits: 220,
+    co: 'homepower', id: 'hp-app', commits: 220,
     title: { es: 'App HomePower Solutions', en: 'HomePower Solutions app' },
     tag: { es: 'Microservicios', en: 'Microservices' },
     short: { es: 'Un BFF que orquesta agendamiento, ventas, perfiles, precios y catálogo para la app de clientes.', en: 'A BFF orchestrating scheduling, sales, profiles, pricing and catalog for the customer app.' },
@@ -157,7 +160,7 @@ PATCH /bff/scheduling/appointments/A-77/reschedule
     },
   },
   {
-    id: 'hp-identity', commits: 210,
+    co: 'homepower', id: 'hp-identity', commits: 210,
     title: { es: 'Identidad y seguridad', en: 'Identity and security' },
     tag: { es: 'Compartido', en: 'Shared service' },
     short: { es: 'Autenticación, usuarios, roles y autorización para todas las aplicaciones de la empresa.', en: 'Authentication, users, roles and authorization for every company application.' },
@@ -191,7 +194,7 @@ trace: auth.login → users.validate (gRPC) → lockout`,
     },
   },
   {
-    id: 'hp-sales', commits: 60,
+    co: 'homepower', id: 'hp-sales', commits: 60,
     title: 'Sales Tool',
     tag: { es: 'Herramienta interna', en: 'Internal tool' },
     short: { es: 'Backend de la herramienta comercial de los asesores: leads, cotizaciones y referidos.', en: 'Backend for the reps’ sales tool: leads, quotes and referrals.' },
@@ -219,7 +222,7 @@ trace: auth.login → users.validate (gRPC) → lockout`,
     },
   },
   {
-    id: 'hp-commissions', commits: 40,
+    co: 'homepower', id: 'hp-commissions', commits: 40,
     title: { es: 'Comisiones de ventas', en: 'Sales commissions' },
     tag: 'Serverless',
     short: { es: 'Calcula y sincroniza las comisiones de los asesores con Sunrun y Odoo.', en: 'Calculates and syncs rep commissions with Sunrun and Odoo.' },
@@ -248,7 +251,7 @@ trace: auth.login → users.validate (gRPC) → lockout`,
     },
   },
   {
-    id: 'hp-infra', commits: 20,
+    co: 'homepower', id: 'hp-infra', commits: 20,
     title: { es: 'Infraestructura como código', en: 'Infrastructure as code' },
     tag: 'Terraform',
     short: { es: 'Ajustes a la infraestructura AWS de la empresa, gestionada por completo con Terraform.', en: 'Changes to the company’s AWS infrastructure, fully managed with Terraform.' },

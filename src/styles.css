@@ -354,3 +354,9 @@ dialog::backdrop{background:rgba(10,6,18,.72);backdrop-filter:blur(6px)}
   .diag.compact .arrow{width:14px;height:2px;margin:0 4px}
   .diag.compact .arrow::after{right:-1px;top:-4px;bottom:auto;border:5px solid transparent;border-left:7px solid var(--line2);border-right:0}
 }
+
+/* Bloques por empresa */
+.coblock + .coblock{margin-top:56px}
+.cohead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.cohead h3{font-size:clamp(24px,2.4vw,30px);font-weight:800;letter-spacing:-.02em}
+.cohead span{color:var(--muted);font-size:15px}

@@ -8,7 +8,7 @@ export const GITHUB = 'https://github.com/alex2003e';
 export const CV_URL = '/cv-ali-rayo.pdf';
 
 export const ui = {
-  nav: { work: { es: 'Trabajo', en: 'Work' }, layers: { es: 'Capas', en: 'Layers' }, demo: { es: 'Demo', en: 'Demo' }, contact: { es: 'Contacto', en: 'Contact' } },
+  nav: { company: { es: 'Home Power', en: 'Home Power' }, work: { es: 'Proyectos', en: 'Projects' }, layers: { es: 'Capas', en: 'Layers' }, demo: { es: 'Demo', en: 'Demo' }, contact: { es: 'Contacto', en: 'Contact' } },
   status: { es: 'Disponible · Medellín y remoto', en: 'Available · Medellín and remote' },
   h1a: { es: 'Backend sólido.', en: 'Solid backend.' },
   h1b: { es: 'Interfaz con criterio.', en: 'Thoughtful interfaces.' },
@@ -24,8 +24,8 @@ export const ui = {
   stackHint: { es: 'Mueve el cursor sobre las capas', en: 'Move your cursor over the layers' },
   figTip: { es: 'Tócame: modo concentración', en: 'Tap me: focus mode' },
   figAria: { es: 'Ponerle los audífonos a Ali', en: 'Put headphones on Ali' },
-  workTitle: { es: 'Trabajo seleccionado', en: 'Selected work' },
-  workSub: { es: 'Abre cualquier proyecto para ver el problema, cómo lo construí y en qué estado está.', en: 'Open any project to see the problem, how I built it and where it stands.' },
+  workTitle: { es: 'Más proyectos', en: 'More projects' },
+  workSub: { es: 'Proyectos propios y de trabajos anteriores. Abre cualquiera para ver el problema, cómo lo construí y en qué estado está.', en: 'My own projects and earlier work. Open any of them to see the problem, how I built it and where it stands.' },
   readCase: { es: 'Ver el caso', en: 'Read the case' },
   close: { es: 'Cerrar', en: 'Close' },
   privateRepo: { es: 'Repositorio privado. Puedo mostrarlo en una entrevista.', en: 'Private repository. Happy to walk through it in an interview.' },

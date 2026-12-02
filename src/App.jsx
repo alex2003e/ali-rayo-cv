@@ -4,6 +4,7 @@ import { ui, EMAIL } from './data.js';
 import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
 import Work from './components/Work.jsx';
+import Company from './components/Company.jsx';
 import LayersScene from './components/LayersScene.jsx';
 import ApiDemo from './components/ApiDemo.jsx';
 import { Stats, Experience, Contact } from './components/Sections.jsx';
@@ -31,6 +32,7 @@ function Page() {
       <main id="inicio">
         <Hero />
         <Stats />
+        <Company />
         <Work />
         <LayersScene />
         <ApiDemo />

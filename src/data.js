@@ -13,8 +13,8 @@ export const ui = {
   h1a: { es: 'Backend sólido.', en: 'Solid backend.' },
   h1b: { es: 'Interfaz con criterio.', en: 'Thoughtful interfaces.' },
   lead: {
-    es: 'Soy Ali Rayo, ingeniero de sistemas. Construyo APIs y plataformas con NestJS, Python y AWS, y las pantallas que las usan con HTML, CSS, JavaScript, React y Next.js.',
-    en: 'I’m Ali Rayo, a systems engineer. I build APIs and platforms with NestJS, Python and AWS, and the screens that use them with HTML, CSS, JavaScript, React and Next.js.',
+    es: 'Soy Ali Rayo, desarrollador backend y estudiante de último semestre de Ingeniería de Sistemas. Construyo APIs y plataformas con NestJS, Python y AWS, y las pantallas que las usan con HTML, CSS, JavaScript, React y Next.js.',
+    en: 'I’m Ali Rayo, a backend developer in the final year of a Systems Engineering degree. I build APIs and platforms with NestJS, Python and AWS, and the screens that use them with HTML, CSS, JavaScript, React and Next.js.',
   },
   seeWork: { es: 'Ver mi trabajo', en: 'See my work' },
   downloadCv: { es: 'Descargar CV', en: 'Download CV (PDF, Spanish)' },
@@ -192,7 +192,7 @@ export const experience = [
 export const education = [
   {
     when: '2026',
-    title: { es: 'Ingeniero de Sistemas', en: 'B.S. in Systems Engineering' },
+    title: { es: 'Ingeniería de Sistemas · último semestre, próximo a graduarse (grado previsto: dic. 2026)', en: 'B.S. in Systems Engineering · final year, graduating soon (expected Dec. 2026)' },
     school: 'Universidad del Tolima',
   },
   {

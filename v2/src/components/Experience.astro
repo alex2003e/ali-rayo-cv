@@ -1,6 +1,7 @@
 ---
 import { companies } from "../data/site";
 import Tech from "./Tech.astro";
+import Diagram from "./Diagram.astro";
 import MigrationHP from "./MigrationHP.astro";
 import MigrationMV from "./MigrationMV.astro";
 ---
@@ -8,15 +9,28 @@ import MigrationMV from "./MigrationMV.astro";
 <section id="experiencia" class="band" aria-labelledby="t-exp">
   <div class="wrap">
     <div class="hd">
-      <h2 id="t-exp" class="reveal">Experiencia</h2>
-      <p class="reveal">Lo que construí en cada empresa y lo que mejoró después. El código es privado; lo explico a fondo en una entrevista.</p>
+      <h2 id="t-exp" class="reveal">Experien<span class="grad">cia</span></h2>
+      <p class="reveal">Cada empresa es un sistema con sus retos. Elige una para ver qué construí, cómo viaja la información y qué mejoró después.</p>
     </div>
+
+    <div class="tabs reveal" role="tablist" aria-label="Empresa">
+      {
+        companies.map((c, i) => (
+          <button role="tab" type="button" id={`tab-${c.id}`} aria-controls={c.id} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1} data-k={c.id}>
+            <span class="planet" aria-hidden="true" />
+            <span class="tn">{c.name}</span>
+            <span class="td">{c.dates}</span>
+          </button>
+        ))
+      }
+    </div>
+
     {
-      companies.map((c) => (
-        <article class="company" id={c.id}>
-          <header class="ch reveal">
+      companies.map((c, i) => (
+        <article class="company" id={c.id} role="tabpanel" aria-labelledby={`tab-${c.id}`} hidden={i !== 0}>
+          <header class="ch">
             <div>
-              <p class="meta">{c.dates} · {c.sector}</p>
+              <p class="meta">{c.sector} · {c.dates}</p>
               <h3>{c.name}</h3>
               <p class="role">{c.role}</p>
             </div>
@@ -26,7 +40,7 @@ import MigrationMV from "./MigrationMV.astro";
           {c.metrics.length > 0 && (
             <div class="metrics">
               {c.metrics.map((m) => (
-                <div class="m reveal">
+                <div class="m glass">
                   {m.value !== undefined ? (
                     <b data-to={m.value} data-pre={m.prefix ?? ""} data-suf={m.suffix ?? ""}>
                       {(m.prefix ?? "") + m.value.toLocaleString("es-CO") + (m.suffix ?? "")}
@@ -40,22 +54,27 @@ import MigrationMV from "./MigrationMV.astro";
             </div>
           )}
 
-          {c.feature === "migration-hp" && <div class="feat reveal"><MigrationHP /></div>}
-          {c.feature === "migration-mv" && <div class="feat reveal"><MigrationMV /></div>}
+          {c.feature === "migration-hp" && <MigrationHP />}
+          {c.feature === "migration-mv" && <MigrationMV />}
 
-          <div class="projects">
-            {c.projects.map((p) => (
-              <div class="p reveal">
-                <h4>{p.title}</h4>
-                {p.tech.length > 0 && <div class="tech">{p.tech.map((t) => <Tech name={t} />)}</div>}
-                <dl>
-                  <div><dt>Reto</dt><dd>{p.challenge}</dd></div>
-                  <div><dt>Lo que hice</dt><dd>{p.did}</dd></div>
-                  <div class="res"><dt>Mejora</dt><dd>{p.result}</dd></div>
-                </dl>
-              </div>
+          <h4 class="rt">Retos en {c.name}</h4>
+          <ol class="challenges">
+            {c.projects.map((p, j) => (
+              <li class="ch-card glass">
+                <div class="txt">
+                  <span class="idx">Reto {j + 1} de {c.projects.length}</span>
+                  <h5>{p.title}</h5>
+                  {p.tech.length > 0 && <div class="tech">{p.tech.map((t) => <Tech name={t} />)}</div>}
+                  <dl>
+                    <div><dt>El reto</dt><dd>{p.challenge}</dd></div>
+                    <div><dt>Lo que hice</dt><dd>{p.did}</dd></div>
+                    <div class="res"><dt>Mejora</dt><dd>{p.result}</dd></div>
+                  </dl>
+                </div>
+                {p.flow && <Diagram flow={p.flow} label={`Diagrama: ${p.title}. ${p.did}`} />}
+              </li>
             ))}
-          </div>
+          </ol>
         </article>
       ))
     }
@@ -64,53 +83,95 @@ import MigrationMV from "./MigrationMV.astro";
 
 <script>
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const count = (el: HTMLElement) => {
+    const to = Number(el.dataset.to), pre = el.dataset.pre!, suf = el.dataset.suf!;
+    if (reduce || el.dataset.done) return;
+    el.dataset.done = "1";
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - t0) / 1500), e = 1 - Math.pow(1 - k, 4);
+      el.textContent = pre + Math.round(to * e).toLocaleString("es-CO") + suf;
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
   const io = new IntersectionObserver((entries) => {
-    for (const en of entries) {
-      if (!en.isIntersecting) continue;
-      io.unobserve(en.target);
-      const el = en.target as HTMLElement;
-      const to = Number(el.dataset.to), pre = el.dataset.pre!, suf = el.dataset.suf!;
-      if (reduce) continue;
-      const t0 = performance.now();
-      const tick = (now: number) => {
-        const k = Math.min(1, (now - t0) / 1500), e = 1 - Math.pow(1 - k, 4);
-        el.textContent = pre + Math.round(to * e).toLocaleString("es-CO") + suf;
-        if (k < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    }
+    for (const en of entries) if (en.isIntersecting) { io.unobserve(en.target); count(en.target as HTMLElement); }
   }, { threshold: 0.6 });
   document.querySelectorAll<HTMLElement>("#experiencia b[data-to]").forEach((e) => io.observe(e));
+
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('#experiencia [role="tab"]')];
+  const show = (k: string, focus = false) => {
+    for (const t of tabs) {
+      const on = t.dataset.k === k;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById(t.dataset.k!)!;
+      panel.hidden = !on;
+      if (on) {
+        panel.classList.remove("enter"); void panel.offsetWidth; panel.classList.add("enter");
+        panel.querySelectorAll<HTMLElement>("b[data-to]").forEach((b) => { delete b.dataset.done; io.observe(b); });
+        panel.dispatchEvent(new CustomEvent("panel:show", { bubbles: true }));
+        if (focus) t.focus();
+      }
+    }
+  };
+  for (const t of tabs) {
+    t.addEventListener("click", () => show(t.dataset.k!));
+    t.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const i = tabs.indexOf(t);
+      show(tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length].dataset.k!, true);
+    });
+  }
+  const fromHash = () => { const h = location.hash.slice(1); if (tabs.some((t) => t.dataset.k === h)) show(h); };
+  addEventListener("hashchange", fromHash); fromHash();
 </script>
 
 <style>
-  .hd { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: end; margin-bottom: clamp(40px, 6vw, 80px); }
+  .hd { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: end; margin-bottom: clamp(32px, 4vw, 56px); }
   .hd p { margin: 0; color: var(--mut); max-width: 44ch; }
-  .company { padding-block: clamp(40px, 6vw, 80px); border-top: 1.5px solid var(--ink); display: grid; gap: clamp(28px, 4vw, 48px); }
+  .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: clamp(32px, 4vw, 56px); }
+  .tabs button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "p n" "p d"; gap: 2px 14px; align-items: center; padding: 16px 18px; border-radius: 22px; background: var(--glass); border: 1px solid var(--glass-b); transition: background 0.3s, box-shadow 0.3s, transform 0.3s; }
+  .tabs button:hover { transform: translateY(-2px); }
+  .tabs button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+  .tabs button[aria-selected="true"] { background: linear-gradient(135deg, rgba(61, 90, 254, 0.55), rgba(255, 79, 216, 0.25)); box-shadow: 0 0 40px -10px rgba(89, 227, 255, 0.6); }
+  .planet { grid-area: p; width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fff, var(--cyan) 30%, var(--blue) 70%, #0b1030); box-shadow: 0 0 18px rgba(89, 227, 255, 0.5); position: relative; }
+  .planet::after { content: ""; position: absolute; inset: 12px -10px; border: 1.5px solid rgba(255, 207, 63, 0.7); border-radius: 50%; transform: rotate(-20deg); }
+  .tabs button:nth-child(2) .planet { background: radial-gradient(circle at 30% 30%, #fff, #ffcf3f 30%, #ff7a3c 70%, #2a0f10); box-shadow: 0 0 18px rgba(255, 207, 63, 0.5); }
+  .tabs button:nth-child(3) .planet { background: radial-gradient(circle at 30% 30%, #fff, #ff4fd8 30%, #7a2ad6 70%, #150a30); box-shadow: 0 0 18px rgba(255, 79, 216, 0.5); }
+  .tn { grid-area: n; font-weight: 800; font-stretch: 112%; font-size: 18px; }
+  .td { grid-area: d; font-size: 13px; color: var(--mut); }
+  .company { display: grid; gap: clamp(28px, 4vw, 48px); }
+  .company.enter { animation: enter 0.7s cubic-bezier(0.2, 0.75, 0.1, 1); }
+  @keyframes enter { from { opacity: 0; transform: translateY(20px); filter: blur(8px); } }
   .ch { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 20px 48px; align-items: end; }
-  .meta { margin: 0 0 10px; color: var(--blue); font-weight: 600; font-size: 15px; }
-  h3 { font-size: clamp(40px, 6vw, 88px); font-stretch: 122%; letter-spacing: -0.04em; }
+  .meta { margin: 0 0 10px; color: var(--cyan); font-weight: 600; font-size: 15px; }
+  h3 { font-size: clamp(40px, 6vw, 92px); font-stretch: 122%; letter-spacing: -0.04em; }
   .role { margin: 12px 0 0; font-weight: 600; font-size: 18px; }
   .sum { margin: 0; color: var(--mut); font-size: 18px; }
-  .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-  .m { background: var(--blue); color: #fff; border-radius: 24px; padding: 22px; display: grid; gap: 10px; align-content: space-between; min-height: 170px; }
-  .m:nth-child(2) { background: var(--ink); }
-  .m:nth-child(3) { background: #fff; color: var(--ink); box-shadow: 0 0 0 1.5px var(--ink) inset; }
-  .m:nth-child(4) { background: var(--sun); color: var(--ink); }
-  .m b { font-size: clamp(32px, 3.1vw, 52px); font-weight: 800; font-stretch: 110%; letter-spacing: -0.04em; line-height: 0.95; font-variant-numeric: tabular-nums; }
-  .m span { font-size: 15px; line-height: 1.35; opacity: 0.85; }
-  .projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .p { background: #fff; border-radius: 24px; padding: clamp(22px, 2.6vw, 32px); display: grid; gap: 14px; align-content: start; box-shadow: 0 0 0 1px rgba(10, 13, 31, 0.06); transition: transform 0.35s, box-shadow 0.35s; }
-  .p:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .p:hover { transform: translateY(-4px); box-shadow: 0 22px 50px -30px rgba(31, 59, 214, 0.45), 0 0 0 1px rgba(10, 13, 31, 0.06); }
-  h4 { margin: 0; font-size: clamp(22px, 2vw, 28px); font-stretch: 115%; letter-spacing: -0.02em; line-height: 1.1; }
-  .tech { display: flex; flex-wrap: wrap; gap: 6px; }
+  .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .m { padding: 22px; display: grid; gap: 10px; align-content: space-between; min-height: 160px; position: relative; overflow: hidden; }
+  .m::before { content: ""; position: absolute; width: 120px; height: 120px; right: -40px; top: -40px; border-radius: 50%; background: radial-gradient(var(--glow, rgba(89, 227, 255, 0.35)), transparent 70%); }
+  .m:nth-child(2) { --glow: rgba(255, 79, 216, 0.35); }
+  .m:nth-child(3) { --glow: rgba(61, 90, 254, 0.5); }
+  .m:nth-child(4) { --glow: rgba(255, 207, 63, 0.35); }
+  .m b { font-size: clamp(32px, 3.1vw, 52px); font-weight: 800; font-stretch: 110%; letter-spacing: -0.04em; line-height: 0.95; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 0 24px rgba(89, 227, 255, 0.45); }
+  .m span { font-size: 15px; line-height: 1.35; color: var(--mut); }
+  .rt { font-size: clamp(22px, 2.2vw, 30px); font-stretch: 115%; letter-spacing: -0.02em; margin-top: 12px; }
+  .challenges { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; counter-reset: c; }
+  .ch-card { padding: clamp(22px, 3vw, 36px); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 24px clamp(24px, 3vw, 44px); align-items: center; }
+  .idx { font-size: 13px; color: var(--cyan); font-weight: 600; }
+  h5 { margin: 6px 0 12px; font-size: clamp(24px, 2.4vw, 34px); font-stretch: 115%; letter-spacing: -0.02em; line-height: 1.1; }
+  .tech { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
   dl { margin: 0; display: grid; gap: 12px; }
   dt { font-size: 13px; font-weight: 600; color: var(--mut); margin-bottom: 2px; }
-  dd { margin: 0; }
-  .res dt { color: var(--blue); }
-  .res dd { font-weight: 700; font-size: 18px; line-height: 1.35; }
+  dd { margin: 0; color: #dfe4ff; }
+  .res { padding: 12px 14px; border-radius: 14px; background: rgba(255, 207, 63, 0.08); border: 1px solid rgba(255, 207, 63, 0.3); }
+  .res dt { color: var(--sun); }
+  .res dd { font-weight: 700; color: #fff; font-size: 18px; line-height: 1.35; }
+  @media (max-width: 1000px) { .ch-card { grid-template-columns: 1fr; } }
   @media (max-width: 960px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ch { grid-template-columns: 1fr; } }
-  @media (max-width: 720px) { .projects { grid-template-columns: 1fr; } }
+  @media (max-width: 720px) { .tabs { grid-template-columns: 1fr; } }
   @media (max-width: 420px) { .metrics { grid-template-columns: 1fr; } .m { min-height: 0; } }
 </style>

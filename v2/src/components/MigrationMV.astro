@@ -5,6 +5,7 @@ const tables = [...Array(20).fill("main"), ...Array(30).fill("master")];
 
 <div class="mv">
   <div class="txt">
+    <span class="tag">El reto más grande</span>
     <h3>Diez años de datos, de SQL Server a MongoDB</h3>
     <p>
       Construí el ETL en Python de punta a punta. Para armar cada lote había que cruzar 20 tablas principales y 30 tablas
@@ -30,31 +31,33 @@ const tables = [...Array(20).fill("main"), ...Array(30).fill("master")];
   for (const el of document.querySelectorAll<HTMLElement>(".mv .chart")) {
     const io = new IntersectionObserver((en) => { if (en[0].isIntersecting) { el.classList.add("on"); io.disconnect(); } }, { threshold: 0.4 });
     io.observe(el);
+    el.closest(".company")?.addEventListener("panel:show", () => { el.classList.remove("on"); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on"))); });
   }
 </script>
 
 <style>
-  .mv { background: #fff; border-radius: 32px; padding: clamp(24px, 4vw, 56px); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 56px); align-items: center; box-shadow: 0 24px 60px -36px rgba(10, 13, 31, 0.35); }
+  .mv { background: linear-gradient(150deg, rgba(255, 79, 216, 0.18), rgba(10, 13, 40, 0.75)); border: 1px solid var(--glass-b); border-radius: 32px; padding: clamp(24px, 4vw, 56px); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+  .tag { display: inline-block; margin-bottom: 12px; color: var(--sun); font-weight: 600; font-size: 14px; }
   h3 { font-size: clamp(28px, 3.2vw, 46px); font-stretch: 118%; letter-spacing: -0.03em; margin-bottom: 16px; }
-  .txt p { margin: 0 0 18px; color: var(--mut); max-width: 46ch; }
+  .txt p { margin: 0 0 18px; color: #d5dbff; max-width: 46ch; }
   .tech { display: flex; flex-wrap: wrap; gap: 8px; }
   .chart { display: grid; gap: 28px; }
   h4 { margin: 0 0 10px; font-size: 15px; }
-  .bar { position: relative; height: 44px; margin-bottom: 8px; border-radius: 12px; background: var(--paper); overflow: hidden; }
+  .bar { position: relative; height: 44px; margin-bottom: 8px; border-radius: 12px; background: rgba(160, 180, 255, 0.1); overflow: hidden; }
   .bar i { position: absolute; inset: 0 auto 0 0; width: var(--w); min-width: 8px; border-radius: 12px; transform: scaleX(0); transform-origin: left; transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  .before i { background: #c9cde0; }
+  .before i { background: rgba(160, 180, 255, 0.35); }
   .before em { position: absolute; inset: 0 0 0 auto; width: var(--a); background: repeating-linear-gradient(45deg, transparent 0 6px, rgba(255, 255, 255, 0.55) 6px 12px); border-radius: 0 12px 12px 0; opacity: 0; transition: opacity 0.6s 1s; }
   .on .before em { opacity: 1; }
   .grid { display: grid; grid-template-columns: repeat(25, minmax(0, 1fr)); gap: 5px; }
   .grid span { aspect-ratio: 1; border-radius: 4px; transform: scale(0); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .on .grid span { transform: scale(1); }
-  .grid .main { background: var(--blue); }
-  .grid .master { background: #c9cde0; }
+  .grid .main { background: var(--cyan); box-shadow: 0 0 8px rgba(89, 227, 255, 0.7); }
+  .grid .master { background: rgba(160, 180, 255, 0.3); }
   .legend { margin: 12px 0 0; display: flex; gap: 8px 16px; align-items: center; flex-wrap: wrap; font-size: 14px; color: var(--mut); }
   .k { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: -8px; }
-  .k.main { background: var(--blue); }
-  .k.master { background: #c9cde0; }
-  .after i { background: var(--blue); transition-delay: 0.25s; }
+  .k.main { background: var(--cyan); }
+  .k.master { background: rgba(160, 180, 255, 0.3); }
+  .after i { background: linear-gradient(90deg, var(--cyan), var(--sun)); box-shadow: 0 0 16px var(--cyan); transition-delay: 0.25s; }
   .on .bar i { transform: scaleX(1); }
   .bar span { position: relative; z-index: 1; display: flex; align-items: center; height: 100%; padding-left: 14px; font-weight: 600; font-size: 15px; }
   @media (max-width: 960px) { .mv { grid-template-columns: 1fr; } }

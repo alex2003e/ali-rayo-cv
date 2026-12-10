@@ -1,0 +1,75 @@
+---
+// Diagrama de flujo animado: nodos en columnas y aristas con "paquetes" que viajan.
+import { iconSvg } from "../lib/icons";
+import type { Flow } from "../data/site";
+
+interface Props { flow: Flow; label: string }
+const { flow, label } = Astro.props;
+const cols = Math.max(...flow.nodes.map((n) => n.col)) + 1;
+const rows = Math.max(...flow.nodes.map((n) => n.row)) + 1;
+const NW = 132, NH = 56, GX = 38, GY = 16, PAD = 8;
+const W = PAD * 2 + cols * NW + (cols - 1) * GX;
+const H = PAD * 2 + rows * NH + (rows - 1) * GY;
+const pos = Object.fromEntries(flow.nodes.map((n) => [n.id, { x: PAD + n.col * (NW + GX), y: PAD + n.row * (NH + GY) }]));
+const edges = flow.edges.map(([a, b], i) => {
+  const A = pos[a], B = pos[b];
+  const x1 = A.x + NW, y1 = A.y + NH / 2, x2 = B.x, y2 = B.y + NH / 2;
+  const mx = (x1 + x2) / 2;
+  return { d: `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`, i };
+});
+const icon = (name?: string) => {
+  if (!name) return "";
+  const svg = iconSvg(name);
+  return svg ? svg.replace("<svg", `<svg x="11" y="${NH / 2 - 11}" width="22" height="22"`) : "";
+};
+---
+
+<figure class="diagram">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+    <defs>
+      <linearGradient id="edge" x1="0" x2="1"><stop offset="0" stop-color="#59e3ff" /><stop offset="1" stop-color="#ff4fd8" /></linearGradient>
+    </defs>
+    {edges.map((e) => <path class="edge" d={e.d} />)}
+    {edges.map((e) => <path class="flowline" d={e.d} style={`animation-delay:${(e.i * 0.35).toFixed(2)}s`} />)}
+    {
+      edges.map((e) => (
+        <circle r="3.5" class="pk">
+          <animateMotion dur="2.4s" repeatCount="indefinite" begin={`${(e.i * 0.35).toFixed(2)}s`} path={e.d} />
+        </circle>
+      ))
+    }
+    {
+      flow.nodes.map((n) => {
+        const p = pos[n.id];
+        const hasIcon = !!(n.icon && iconSvg(n.icon));
+        return (
+          <g class:list={["node", { accent: n.accent }]} transform={`translate(${p.x},${p.y})`}>
+            <rect width={NW} height={NH} rx="14" />
+            {hasIcon && <rect x="7" y={NH / 2 - 15} width="30" height="30" rx="8" class="ibg" />}
+            <Fragment set:html={icon(n.icon)} />
+            <text x={hasIcon ? 46 : 14} y={NH / 2 + 1} dominant-baseline="middle">
+              {n.label.split("\n").map((line, i, arr) => (
+                <tspan x={hasIcon ? 46 : 14} dy={i === 0 ? (arr.length > 1 ? -7 : 0) : 15}>{line}</tspan>
+              ))}
+            </text>
+          </g>
+        );
+      })
+    }
+  </svg>
+</figure>
+
+<style>
+  .diagram { margin: 0; padding: 18px; border-radius: 22px; background: rgba(5, 6, 15, 0.55); border: 1px solid var(--glass-b); overflow-x: auto; }
+  svg { display: block; width: 100%; min-width: 480px; height: auto; font-family: var(--font); }
+  .edge { fill: none; stroke: rgba(160, 180, 255, 0.18); stroke-width: 2; }
+  .flowline { fill: none; stroke: url(#edge); stroke-width: 2; stroke-dasharray: 6 10; animation: dash 1.6s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -32; } }
+  .pk { fill: #ffcf3f; filter: drop-shadow(0 0 6px #ffcf3f); }
+  .node rect:first-child { fill: rgba(20, 26, 70, 0.9); stroke: rgba(160, 180, 255, 0.3); }
+  .node.accent rect:first-child { fill: rgba(255, 207, 63, 0.14); stroke: #ffcf3f; }
+  .ibg { fill: #fff; }
+  text { fill: #eef1ff; font-size: 14px; font-weight: 600; }
+  .node.accent text { fill: #ffe7a3; }
+  @media (prefers-reduced-motion: reduce) { .pk { display: none; } }
+</style>

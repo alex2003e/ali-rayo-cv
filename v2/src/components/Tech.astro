@@ -16,13 +16,13 @@ const svg = iconSvg(name);
 
 <style>
   .tech { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); }
-  .ico, .mono { display: grid; place-items: center; flex: none; background: #fff; border-radius: 10px; box-shadow: 0 0 0 1px rgba(10, 13, 31, 0.08); }
+  .ico, .mono { display: grid; place-items: center; flex: none; color: #05060f; background: #fff; border-radius: 10px; box-shadow: 0 0 0 1px rgba(10, 13, 31, 0.08); }
   .ico :global(svg) { width: 100%; height: 100%; display: block; }
-  .chip { background: rgba(255, 255, 255, 0.92); border-radius: 999px; padding: 4px 12px 4px 4px; font-size: 14px; font-weight: 600; box-shadow: 0 0 0 1px rgba(10, 13, 31, 0.08); }
+  .chip { background: rgba(140, 160, 255, 0.1); border: 1px solid var(--glass-b); border-radius: 999px; padding: 3px 12px 3px 3px; font-size: 14px; font-weight: 600; }
   .chip .ico, .chip .mono { width: 28px; height: 28px; padding: 5px; border-radius: 50%; box-shadow: none; }
-  .mono { font-weight: 800; font-size: 12px; color: var(--blue); }
+  .mono { font-weight: 800; font-size: 12px; color: #3d5afe; }
   .tile { flex-direction: column; gap: 10px; width: 96px; text-align: center; font-size: 13px; font-weight: 600; line-height: 1.2; }
   .tile .ico, .tile .mono { width: 72px; height: 72px; padding: 16px; border-radius: 20px; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s; }
   .tile .mono { font-size: 20px; }
-  .tile:hover .ico, .tile:hover .mono { transform: translateY(-4px) rotate(-3deg); box-shadow: 0 14px 30px -14px rgba(31, 59, 214, 0.55); }
+  .tile:hover .ico, .tile:hover .mono { transform: translateY(-4px) rotate(-3deg); box-shadow: 0 0 34px -4px rgba(89, 227, 255, 0.6); }
 </style>

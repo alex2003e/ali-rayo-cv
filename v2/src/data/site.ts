@@ -40,7 +40,9 @@ export const stages: Stage[] = [
   },
 ];
 
-export type Project = { title: string; tech: string[]; challenge: string; did: string; result: string };
+export type FlowNode = { id: string; label: string; icon?: string; col: number; row: number; accent?: boolean };
+export type Flow = { nodes: FlowNode[]; edges: [string, string][] };
+export type Project = { title: string; tech: string[]; challenge: string; did: string; result: string; flow?: Flow };
 export type Metric = { value?: number; text?: string; prefix?: string; suffix?: string; label: string };
 export type Company = {
   id: string;
@@ -76,6 +78,14 @@ export const companies: Company[] = [
         challenge: "Ventas, equipos de campo y clientes necesitaban el mismo sistema: CRM solar y de agua, portales, mesa de ayuda, eCommerce y eLearning.",
         did: "Módulos a la medida (flujo Lead → Deal, tipo de compra en Water Solutions, validaciones de documentos de Sunrun) y un adaptador NestJS que recibe los deals por webhook y los crea en lote.",
         result: "Los deals ganados llegan solos a Odoo, sin digitarlos de nuevo.",
+        flow: { nodes: [
+          { id: "apps", label: "Apps de ventas", icon: "NestJS", col: 0, row: 0 },
+          { id: "sun", label: "Documentos\nSunrun", col: 0, row: 1 },
+          { id: "hook", label: "Webhook", col: 1, row: 0 },
+          { id: "val", label: "Validaciones", col: 1, row: 1 },
+          { id: "ad", label: "Adaptador\nen lote", icon: "NestJS", col: 2, row: 0 },
+          { id: "odoo", label: "Odoo\n50+ módulos", icon: "Odoo", col: 3, row: 0, accent: true },
+        ], edges: [["apps", "hook"], ["hook", "ad"], ["ad", "odoo"], ["sun", "val"], ["val", "odoo"]] },
       },
       {
         title: "QA asistido por IA con Bowie",
@@ -83,6 +93,14 @@ export const companies: Company[] = [
         challenge: "Los hallazgos de las pruebas quedaban dispersos y costaba hacerles seguimiento hasta el desarrollador responsable.",
         did: "Planeé junto al QA del equipo las pruebas que él ejecutaba y creé Bowie, un agente que genera los reportes y publica el seguimiento de los hallazgos en Discord y como comentarios en Git.",
         result: "Cada hallazgo llega al responsable con su contexto y su seguimiento queda publicado.",
+        flow: { nodes: [
+          { id: "plan", label: "Plan de\npruebas", col: 0, row: 1 },
+          { id: "qa", label: "Pruebas\ndel QA", col: 1, row: 1 },
+          { id: "bowie", label: "Bowie\nagente de IA", col: 2, row: 1, accent: true },
+          { id: "rep", label: "Reporte", col: 3, row: 0 },
+          { id: "dc", label: "Discord", icon: "Discord", col: 3, row: 1 },
+          { id: "git", label: "Comentario\nen Git", icon: "Git", col: 3, row: 2 },
+        ], edges: [["plan", "qa"], ["qa", "bowie"], ["bowie", "rep"], ["bowie", "dc"], ["bowie", "git"]] },
       },
       {
         title: "App de clientes",
@@ -90,6 +108,14 @@ export const companies: Company[] = [
         challenge: "La app debía agendar visitas consultando varios microservicios a la vez.",
         did: "Endpoints de agendamiento en el BFF, disponibilidad con hora local y una regla especial cuando faltan menos de 48 horas, y el contrato ligado a citas, ventas y suscripciones.",
         result: "Los clientes agendan y reagendan sus visitas desde la app.",
+        flow: { nodes: [
+          { id: "app", label: "App de\nclientes", col: 0, row: 1 },
+          { id: "bff", label: "BFF", icon: "NestJS", col: 1, row: 1, accent: true },
+          { id: "ag", label: "Agenda\n(regla 48 h)", icon: "gRPC", col: 2, row: 0 },
+          { id: "ve", label: "Ventas", icon: "gRPC", col: 2, row: 1 },
+          { id: "su", label: "Suscripciones", icon: "gRPC", col: 2, row: 2 },
+          { id: "db", label: "Contrato\nligado", icon: "PostgreSQL", col: 3, row: 1 },
+        ], edges: [["app", "bff"], ["bff", "ag"], ["bff", "ve"], ["bff", "su"], ["ag", "db"], ["ve", "db"], ["su", "db"]] },
       },
       {
         title: "Identidad y seguridad",
@@ -97,6 +123,14 @@ export const companies: Company[] = [
         challenge: "Todas las aplicaciones comparten autenticación, usuarios y roles.",
         did: "Bloqueo de cuentas por intentos fallidos con su restablecimiento, validación de usuarios y trazabilidad con OpenTelemetry.",
         result: "Cuentas protegidas frente a fuerza bruta y cada llamada entre microservicios se puede rastrear.",
+        flow: { nodes: [
+          { id: "apps", label: "Todas las\napps", col: 0, row: 1 },
+          { id: "auth", label: "Servicio de\nidentidad", icon: "NestJS", col: 1, row: 1 },
+          { id: "jwt", label: "Sesión", icon: "JWT", col: 2, row: 0 },
+          { id: "lock", label: "Bloqueo por\nintentos", col: 2, row: 1, accent: true },
+          { id: "otel", label: "Trazas", icon: "OpenTelemetry", col: 2, row: 2 },
+          { id: "ddb", label: "Usuarios\ny roles", icon: "DynamoDB", col: 3, row: 1 },
+        ], edges: [["apps", "auth"], ["auth", "jwt"], ["auth", "lock"], ["auth", "otel"], ["lock", "ddb"], ["jwt", "ddb"]] },
       },
       {
         title: "Cotizador, firma y comisiones",
@@ -104,6 +138,13 @@ export const companies: Company[] = [
         challenge: "Cotizar, firmar y calcular comisiones eran pasos separados.",
         did: "Comisión híbrida y EPC sugerido, firma del contrato en PDF con tokens, y una Lambda que procesa comisiones desde una cola SQS.",
         result: "El cliente firma desde un enlace y las comisiones se calculan en cola, sin bloquear la venta.",
+        flow: { nodes: [
+          { id: "q", label: "Cotizador\nsolar", icon: "NestJS", col: 0, row: 0 },
+          { id: "f", label: "Firma del\ncontrato", col: 1, row: 0 },
+          { id: "sqs", label: "Cola de\ncomisiones", icon: "Amazon SQS", col: 2, row: 0 },
+          { id: "l", label: "Lambda", icon: "AWS Lambda", col: 3, row: 0, accent: true },
+          { id: "s3", label: "Soportes", icon: "Amazon S3", col: 3, row: 1 },
+        ], edges: [["q", "f"], ["f", "sqs"], ["sqs", "l"], ["l", "s3"]] },
       },
     ],
   },
@@ -128,6 +169,14 @@ export const companies: Company[] = [
         challenge: "Equipos internos y clientes necesitaban integrarse con los datos de la empresa.",
         did: "Entre 10 y 15 APIs REST; 5 microservicios desde cero y 6 evolucionados.",
         result: "Más de 20 APIs REST en producción a lo largo de mi carrera, contando las de Home Power.",
+        flow: { nodes: [
+          { id: "in", label: "Equipos\ninternos", col: 0, row: 0 },
+          { id: "cl", label: "Clientes", col: 0, row: 1 },
+          { id: "api", label: "10–15 APIs\nREST", icon: "NestJS", col: 1, row: 0, accent: true },
+          { id: "ms1", label: "5 servicios\nnuevos", icon: "Node.js", col: 2, row: 0 },
+          { id: "ms2", label: "6 servicios\nevolucionados", icon: "C#", col: 2, row: 1 },
+          { id: "db", label: "Datos", icon: "MongoDB", col: 3, row: 0 },
+        ], edges: [["in", "api"], ["cl", "api"], ["api", "ms1"], ["api", "ms2"], ["ms1", "db"], ["ms2", "db"]] },
       },
     ],
   },
@@ -146,6 +195,12 @@ export const companies: Company[] = [
         challenge: "El negocio necesitaba vender, controlar inventario y facturar electrónicamente.",
         did: "Software de gestión propio en C#: punto de venta, inventarios y facturación electrónica integrada con la DIAN.",
         result: "Ventas, inventario y facturas en un solo sistema propio.",
+        flow: { nodes: [
+          { id: "pos", label: "Punto de\nventa", icon: "C#", col: 0, row: 0 },
+          { id: "inv", label: "Inventario", icon: "C#", col: 1, row: 0 },
+          { id: "fac", label: "Factura\nelectrónica", col: 2, row: 0 },
+          { id: "dian", label: "DIAN", col: 3, row: 0, accent: true },
+        ], edges: [["pos", "inv"], ["inv", "fac"], ["fac", "dian"]] },
       },
       {
         title: "Pymes y comercios",
@@ -153,6 +208,13 @@ export const companies: Company[] = [
         challenge: "Comercios pequeños con pedidos, inventario y reportes de ventas que se cargaban a mano en su software contable.",
         did: "Sistemas a la medida en PHP con Laravel para pedidos, inventario y facturación, y automatizaciones en Python que suben los reportes de ventas a plataformas como Siigo y Loggro.",
         result: "Los reportes de ventas llegan solos a la plataforma contable de cada comercio, sin cargarlos a mano.",
+        flow: { nodes: [
+          { id: "app", label: "Sistema a\nla medida", icon: "Laravel", col: 0, row: 0 },
+          { id: "ven", label: "Ventas del\ndía", icon: "PHP", col: 1, row: 0 },
+          { id: "bot", label: "Automatización", icon: "Python", col: 2, row: 0 },
+          { id: "siigo", label: "Siigo", col: 3, row: 0, accent: true },
+          { id: "log", label: "Loggro", col: 3, row: 1, accent: true },
+        ], edges: [["app", "ven"], ["ven", "bot"], ["bot", "siigo"], ["bot", "log"]] },
       },
     ],
   },

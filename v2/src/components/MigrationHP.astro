@@ -4,6 +4,7 @@ import Tech from "./Tech.astro";
 
 <div class="mig">
   <div class="txt">
+    <span class="tag">El reto más grande</span>
     <h3>Migración a Odoo: cuatro sistemas, una plataforma</h3>
     <p>
       Las ventas vivían repartidas entre Zoho CRM, Zoho Desk, Sunrun y Palmetto. Construí la migración con Lambdas en Python
@@ -70,14 +71,16 @@ import Tech from "./Tech.astro";
     root.querySelector("[data-play]")!.addEventListener("click", play);
     const io = new IntersectionObserver((en) => { if (en[0].isIntersecting) { io.disconnect(); play(); } }, { threshold: 0.5 });
     io.observe(flow);
+    root.closest(".company")?.addEventListener("panel:show", () => setTimeout(play, 300));
   }
 </script>
 
 <style>
-  .mig { background: var(--ink); color: #fff; border-radius: 32px; padding: clamp(24px, 4vw, 56px); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+  .mig { background: linear-gradient(150deg, rgba(61, 90, 254, 0.28), rgba(10, 13, 40, 0.75)); border: 1px solid var(--glass-b); color: #fff; border-radius: 32px; padding: clamp(24px, 4vw, 56px); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+  .tag { display: inline-block; margin-bottom: 12px; color: var(--sun); font-weight: 600; font-size: 14px; }
   h3 { font-size: clamp(28px, 3.2vw, 46px); font-stretch: 118%; letter-spacing: -0.03em; margin-bottom: 16px; }
   .txt p { margin: 0 0 22px; color: #d6dbf5; max-width: 46ch; }
-  .flow { background: #121838; border-radius: 24px; padding: clamp(16px, 2.2vw, 28px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: center; position: relative; overflow: hidden; }
+  .flow { background: rgba(5, 6, 15, 0.6); border: 1px solid var(--glass-b); border-radius: 24px; padding: clamp(16px, 2.2vw, 28px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: center; position: relative; overflow: hidden; }
   .col { display: grid; gap: 10px; position: relative; }
   h4 { margin: 0; font-size: 13px; font-weight: 600; color: var(--mut-d); }
   .node { border: 1px solid #2c376e; border-radius: 16px; padding: 10px 12px; background: #0d1230; display: grid; gap: 4px; }
@@ -87,8 +90,8 @@ import Tech from "./Tech.astro";
   .plain { font-weight: 700; padding: 4px 0; }
   .node small { color: var(--mut-d); font-size: 13px; }
   .node.hot { background: var(--sun); border-color: var(--sun); }
-  .node.hot :global(.tech) { color: var(--ink); }
-  .node.hot small { color: var(--ink); }
+  .node.hot :global(.tech) { color: #05060f; }
+  .node.hot small { color: #3a2a00; }
   .packets { position: absolute; inset: 0; pointer-events: none; }
   .packets :global(.pk) { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 12px var(--sun); }
   .count { grid-column: 1 / -1; display: flex; gap: 32px; flex-wrap: wrap; border-top: 1px solid #2c376e; padding-top: 16px; font-variant-numeric: tabular-nums; }

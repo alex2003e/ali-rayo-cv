@@ -1,37 +1,44 @@
-/* VOICE: seguro, técnico, con ritmo de cartel; frases cortas y cifras verificadas.
-   IDEA: los datos en movimiento. Miles de registros fluyen y convergen: eso es lo que Ali construye.
-   PICTURE: un campo de partículas que viajan desde cuatro orígenes hacia un solo destino, detrás de un nombre gigante.
-   COLOUR and TYPE: azul cobalto #1f3bd6 dominante, tinta #0a0d1f, papel #f4f5fb, sol #ffcf3f como acento. Archivo de ancho variable: expandido para titulares, normal para texto.
-   LAYOUT: bandas a todo el ancho que alternan cobalto, papel y tinta; una línea de tiempo horizontal fijada al hacer scroll y casos que se apilan. */
+/* VOICE: técnico y cinematográfico; frases cortas, cifras verificadas.
+   IDEA: un universo de datos. Cada registro es una estrella; cada empresa, un sistema con sus retos en órbita.
+   PICTURE: una galaxia espiral de miles de puntos que gira despacio detrás del nombre, y diagramas animados que muestran cómo viaja la información en cada reto.
+   COLOUR and TYPE: espacio #05060f, nebulosa azul #1a2a7a, cian estelar #59e3ff, magenta de nebulosa #ff4fd8 solo en brillos, sol #ffcf3f para resultados. Archivo expandido en titulares.
+   LAYOUT: un fondo estelar fijo que atraviesa toda la página; paneles de vidrio encima; experiencia por empresa en pestañas. */
 :root {
-  --blue: #1f3bd6;
-  --ink: #0a0d1f;
-  --paper: #f4f5fb;
+  --space: #05060f;
+  --deep: #0b1030;
+  --glass: rgba(140, 160, 255, 0.07);
+  --glass-b: rgba(160, 180, 255, 0.16);
+  --ink: #eef1ff;
+  --mut: #9aa3d0;
+  --cyan: #59e3ff;
+  --mag: #ff4fd8;
   --sun: #ffcf3f;
-  --mut: #5b6075;
-  --mut-d: #a9b0d6;
+  --blue: #3d5afe;
   --font: "Archivo Variable", system-ui, sans-serif;
+  color-scheme: dark;
 }
 * { box-sizing: border-box; min-width: 0; }
-html { scroll-padding-top: 80px; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 var(--font); overflow-x: clip; -webkit-font-smoothing: antialiased; }
-h1, h2, h3 { margin: 0; font-weight: 800; line-height: 1; text-wrap: balance; }
-.display { font-stretch: 125%; font-weight: 800; letter-spacing: -0.035em; text-transform: none; }
-h2 { font-size: clamp(36px, 5.6vw, 76px); font-stretch: 118%; letter-spacing: -0.03em; }
+html { scroll-padding-top: 80px; background: var(--space); }
+body { margin: 0; background: transparent; color: var(--ink); font: 17px/1.6 var(--font); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4 { margin: 0; font-weight: 800; line-height: 1.02; text-wrap: balance; }
+.display { font-stretch: 125%; letter-spacing: -0.035em; }
+h2 { font-size: clamp(38px, 5.6vw, 80px); font-stretch: 120%; letter-spacing: -0.035em; }
+.grad { background: linear-gradient(100deg, #fff 30%, var(--cyan) 70%, var(--mag)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 a { color: inherit; }
 .wrap { max-width: 1320px; margin: 0 auto; padding: 0 max(4vw, 18px); }
-.band { padding-block: clamp(72px, 11vw, 160px); }
+.band { padding-block: clamp(80px, 11vw, 160px); position: relative; }
+.glass { background: var(--glass); border: 1px solid var(--glass-b); border-radius: 28px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .btn {
   display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 999px;
-  border: 1.5px solid currentColor; background: transparent; color: inherit; font: 600 16px var(--font);
-  text-decoration: none; cursor: pointer; transition: background 0.25s, color 0.25s;
+  border: 1px solid var(--glass-b); background: var(--glass); color: var(--ink); font: 600 16px var(--font);
+  text-decoration: none; cursor: pointer; transition: background 0.25s, color 0.25s, box-shadow 0.25s;
 }
-.btn.solid { background: var(--sun); color: var(--ink); border-color: var(--sun); }
-.btn:hover { background: var(--paper); color: var(--ink); border-color: var(--paper); }
-:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
-.reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.1, 1); }
-.reveal.in { opacity: 1; transform: none; }
+.btn.solid { background: var(--sun); color: #05060f; border-color: var(--sun); box-shadow: 0 0 30px -6px rgba(255, 207, 63, 0.7); }
+.btn:hover { background: #fff; color: #05060f; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.reveal { opacity: 0; transform: translateY(28px); filter: blur(6px); transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.1, 1), filter 0.9s; }
+.reveal.in { opacity: 1; transform: none; filter: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .reveal { opacity: 1; transform: none; }
+  .reveal { opacity: 1; transform: none; filter: none; }
 }

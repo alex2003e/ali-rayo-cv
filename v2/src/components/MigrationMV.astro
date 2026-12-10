@@ -1,37 +1,31 @@
 ---
 import Tech from "./Tech.astro";
-const rows = [
-  { label: "Lotes migrados", unit: "lotes por minuto", before: 0.5, after: 10, beforeTxt: "5 cada 10 min", afterTxt: "50 cada 5 min" },
-  { label: "Corregir un lote fallido", unit: "minutos", before: 10, after: 1, beforeTxt: "10 min", afterTxt: "menos de 1 min", lowerIsBetter: true },
-];
+const tables = [...Array(20).fill("main"), ...Array(30).fill("master")];
 ---
 
 <div class="mv">
   <div class="txt">
     <h3>Diez años de datos, de SQL Server a MongoDB</h3>
     <p>
-      Construí el ETL en Python de punta a punta: unas 25 tablas relacionadas por lote, re-migración selectiva de lotes con
-      error y contenedores que reprocesan y avisan por correo, sin detener la operación.
+      Construí el ETL en Python de punta a punta. Para armar cada lote había que cruzar 20 tablas principales y 30 tablas
+      maestras; lo resolví con re-migración selectiva de lotes con error y contenedores que reprocesan y avisan por correo,
+      sin detener la operación.
     </p>
     <div class="tech"><Tech name="Python" /><Tech name="SQL Server" /><Tech name="MongoDB" /><Tech name="Docker" /></div>
   </div>
-  <div class="chart" role="img" aria-label="Antes: 5 lotes cada 10 minutos y 10 minutos para corregir un lote. Después: 50 lotes cada 5 minutos y menos de 1 minuto.">
-    {
-      rows.map((r) => {
-        const max = Math.max(r.before, r.after);
-        return (
-          <div class="metric">
-            <h4>{r.label}</h4>
-            <div class:list={["bar", "before", { light: false }]}><i style={`--w:${(r.before / max) * 100}%`} /><span>Antes · {r.beforeTxt}</span></div>
-            <div class:list={["bar", "after", { light: r.after === max }]}><i style={`--w:${(r.after / max) * 100}%`} /><span style={r.after === max ? "" : `padding-left:calc(${(r.after / max) * 100}% + 14px)`}>Después · {r.afterTxt}</span></div>
-          </div>
-        );
-      })
-    }
-    <p class="note"><b>20×</b> más rendimiento · <b>−90 %</b> de tiempo por lote fallido</p>
+  <div class="chart" role="img" aria-label="Procesar 5 lotes: antes de 10 a 20 minutos, después menos de 1 minuto. Cada lote cruza 20 tablas principales y 30 maestras.">
+    <div class="metric">
+      <h4>Tiempo para procesar 5 lotes</h4>
+      <div class="bar before"><i style="--w:100%" /><em style="--a:50%" /><span>Antes · de 10 a 20 min</span></div>
+      <div class="bar after"><i style="--w:5%" /><span style="padding-left:calc(5% + 14px)">Después · menos de 1 min</span></div>
+    </div>
+    <div class="metric">
+      <h4>Tablas que cruza cada lote</h4>
+      <div class="grid">{tables.map((t, i) => <span class={t} style={`transition-delay:${(0.3 + i * 0.02).toFixed(2)}s`} />)}</div>
+      <p class="legend"><span class="k main" />20 principales <span class="k master" />30 maestras</p>
+    </div>
   </div>
 </div>
-
 <script>
   for (const el of document.querySelectorAll<HTMLElement>(".mv .chart")) {
     const io = new IntersectionObserver((en) => { if (en[0].isIntersecting) { el.classList.add("on"); io.disconnect(); } }, { threshold: 0.4 });
@@ -49,12 +43,21 @@ const rows = [
   .bar { position: relative; height: 44px; margin-bottom: 8px; border-radius: 12px; background: var(--paper); overflow: hidden; }
   .bar i { position: absolute; inset: 0 auto 0 0; width: var(--w); min-width: 8px; border-radius: 12px; transform: scaleX(0); transform-origin: left; transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .before i { background: #c9cde0; }
+  .before em { position: absolute; inset: 0 0 0 auto; width: var(--a); background: repeating-linear-gradient(45deg, transparent 0 6px, rgba(255, 255, 255, 0.55) 6px 12px); border-radius: 0 12px 12px 0; opacity: 0; transition: opacity 0.6s 1s; }
+  .on .before em { opacity: 1; }
+  .grid { display: grid; grid-template-columns: repeat(25, minmax(0, 1fr)); gap: 5px; }
+  .grid span { aspect-ratio: 1; border-radius: 4px; transform: scale(0); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .on .grid span { transform: scale(1); }
+  .grid .main { background: var(--blue); }
+  .grid .master { background: #c9cde0; }
+  .legend { margin: 12px 0 0; display: flex; gap: 8px 16px; align-items: center; flex-wrap: wrap; font-size: 14px; color: var(--mut); }
+  .k { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: -8px; }
+  .k.main { background: var(--blue); }
+  .k.master { background: #c9cde0; }
   .after i { background: var(--blue); transition-delay: 0.25s; }
   .on .bar i { transform: scaleX(1); }
   .bar span { position: relative; z-index: 1; display: flex; align-items: center; height: 100%; padding-left: 14px; font-weight: 600; font-size: 15px; }
-  .on .after.light span { color: #fff; transition: color 0.4s 0.9s; }
-  .note { margin: 0; color: var(--mut); }
-  .note b { color: var(--blue); font-weight: 800; }
   @media (max-width: 960px) { .mv { grid-template-columns: 1fr; } }
-  @media (prefers-reduced-motion: reduce) { .bar i { transform: scaleX(1); } }
+  @media (max-width: 520px) { .grid { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
+  @media (prefers-reduced-motion: reduce) { .bar i, .grid span { transform: none; } .before em { opacity: 1; } }
 </style>

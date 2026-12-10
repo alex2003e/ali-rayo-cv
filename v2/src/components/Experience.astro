@@ -27,9 +27,13 @@ import MigrationMV from "./MigrationMV.astro";
             <div class="metrics">
               {c.metrics.map((m) => (
                 <div class="m reveal">
-                  <b data-to={m.value} data-pre={m.prefix ?? ""} data-suf={m.suffix}>
-                    {(m.prefix ?? "") + m.value.toLocaleString("es-CO") + m.suffix}
-                  </b>
+                  {m.value !== undefined ? (
+                    <b data-to={m.value} data-pre={m.prefix ?? ""} data-suf={m.suffix ?? ""}>
+                      {(m.prefix ?? "") + m.value.toLocaleString("es-CO") + (m.suffix ?? "")}
+                    </b>
+                  ) : (
+                    <b>{m.text}</b>
+                  )}
                   <span>{m.label}</span>
                 </div>
               ))}

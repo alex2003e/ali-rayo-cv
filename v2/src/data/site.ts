@@ -13,7 +13,7 @@ export type Stage = { year: string; title: string; place: string; text?: string;
 
 export const stages: Stage[] = [
   { year: "2020", title: "Técnico en Análisis y Desarrollo", place: "SENA", text: "Primeros sistemas y bases de datos. Aquí empezó todo." },
-  { year: "2022", title: "Desarrollador backend", place: "Mercadeo Virtual", text: "APIs REST, microservicios y una migración de 10 años de datos que quedó 20 veces más rápida.", tech: ["NestJS", "Python", "C#", "MongoDB"] },
+  { year: "2022", title: "Desarrollador backend", place: "Mercadeo Virtual", text: "APIs REST, microservicios y una migración de 10 años de datos: 5 lotes pasaron de 10–20 minutos a menos de 1.", tech: ["NestJS", "Python", "C#", "MongoDB"] },
   { year: "2022", title: "Freelance", place: "Hotel, restaurantes y pymes", text: "Software a la medida en C# y Laravel, y automatizaciones en Python para negocios reales.", tech: ["C#", "Laravel", "Python"] },
   { year: "2023", title: "Tecnólogo en Análisis y Desarrollo", place: "SENA", text: "Título de tecnólogo mientras trabajaba en producción." },
   { year: "2025", title: "Backend semi-senior", place: "Home Power Colombia", text: "Odoo, microservicios en NestJS, AWS serverless y la migración de 100.000+ registros de ventas.", tech: ["NestJS", "Odoo", "AWS Lambda", "n8n"], hl: true },
@@ -41,7 +41,7 @@ export const stages: Stage[] = [
 ];
 
 export type Project = { title: string; tech: string[]; challenge: string; did: string; result: string };
-export type Metric = { value: number; prefix?: string; suffix: string; label: string };
+export type Metric = { value?: number; text?: string; prefix?: string; suffix?: string; label: string };
 export type Company = {
   id: string;
   name: string;
@@ -115,8 +115,8 @@ export const companies: Company[] = [
     sector: "Mercadeo",
     summary: "APIs y microservicios para equipos internos y clientes, y la migración de diez años de información sin detener la operación.",
     metrics: [
-      { value: 20, suffix: "×", label: "más rendimiento en la migración de 10 años de datos" },
-      { value: 90, prefix: "−", suffix: " %", label: "de tiempo para corregir un lote fallido" },
+      { text: "<1 min", label: "para procesar 5 lotes que antes tomaban de 10 a 20 minutos" },
+      { value: 50, suffix: "", label: "tablas por lote: 20 principales y 30 maestras" },
       { value: 15, suffix: "", label: "APIs REST como máximo en un año (entre 10 y 15)" },
       { value: 11, suffix: "", label: "microservicios: 5 desde cero y 6 evolucionados" },
     ],

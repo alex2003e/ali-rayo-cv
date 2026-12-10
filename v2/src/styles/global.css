@@ -1,36 +1,37 @@
-/* VOICE: seguro y técnico, frases cortas, cifras verificadas.
-   IDEA: la carrera como una traza distribuida (OpenTelemetry): cada empresa es un tramo, cada logro un atributo.
-   PICTURE: la cascada de tramos dibujándose sobre los años, junto al retrato en un bloque rosa.
-   COLOUR and TYPE: blanco, esmeralda #00a86b, rosa #ffd6e0, negro; noche #04140d. Schibsted Grotesk.
-   LAYOUT: página cortada en rectángulos como una caja de medicamento; bordes negros de 2px. */
+/* VOICE: seguro, técnico, con ritmo de cartel; frases cortas y cifras verificadas.
+   IDEA: los datos en movimiento. Miles de registros fluyen y convergen: eso es lo que Ali construye.
+   PICTURE: un campo de partículas que viajan desde cuatro orígenes hacia un solo destino, detrás de un nombre gigante.
+   COLOUR and TYPE: azul cobalto #1f3bd6 dominante, tinta #0a0d1f, papel #f4f5fb, sol #ffcf3f como acento. Archivo de ancho variable: expandido para titulares, normal para texto.
+   LAYOUT: bandas a todo el ancho que alternan cobalto, papel y tinta; una línea de tiempo horizontal fijada al hacer scroll y casos que se apilan. */
 :root {
-  color-scheme: light dark;
-  --bg: light-dark(#fff, #04140d);
-  --ink: light-dark(#0a0a0a, #eafff5);
-  --mut: light-dark(#4b524e, #9fbfb0);
-  --em: #00a86b;
-  --emk: light-dark(#007a4e, #3ddc9a);
-  --pk: light-dark(#ffd6e0, #4a2430);
-  --pki: light-dark(#0a0a0a, #ffd6e0);
-  --line: light-dark(#0a0a0a, #2f5a47);
-  --font: "Schibsted Grotesk Variable", system-ui, sans-serif;
+  --blue: #1f3bd6;
+  --ink: #0a0d1f;
+  --paper: #f4f5fb;
+  --sun: #ffcf3f;
+  --mut: #5b6075;
+  --mut-d: #a9b0d6;
+  --font: "Archivo Variable", system-ui, sans-serif;
 }
 * { box-sizing: border-box; min-width: 0; }
-html { scroll-padding-top: 72px; scroll-behavior: smooth; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--font); overflow-x: clip; }
-h1, h2, h3 { font-weight: 800; line-height: 1.05; text-wrap: balance; margin: 0; }
-h2 { font-size: clamp(32px, 4.4vw, 52px); letter-spacing: -0.02em; }
+html { scroll-padding-top: 80px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 var(--font); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { margin: 0; font-weight: 800; line-height: 1; text-wrap: balance; }
+.display { font-stretch: 125%; font-weight: 800; letter-spacing: -0.035em; text-transform: none; }
+h2 { font-size: clamp(36px, 5.6vw, 76px); font-stretch: 118%; letter-spacing: -0.03em; }
 a { color: inherit; }
-.wrap { max-width: 1240px; margin: 0 auto; padding: 0 max(4vw, 16px); }
-.box { border: 2px solid var(--line); }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 0 max(4vw, 18px); }
+.band { padding-block: clamp(72px, 11vw, 160px); }
 .btn {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px;
-  border: 2px solid var(--line); background: var(--bg); color: var(--ink);
-  font: 700 16px var(--font); text-decoration: none; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 999px;
+  border: 1.5px solid currentColor; background: transparent; color: inherit; font: 600 16px var(--font);
+  text-decoration: none; cursor: pointer; transition: background 0.25s, color 0.25s;
 }
-.btn:hover { background: var(--ink); color: var(--bg); }
-:focus-visible { outline: 3px solid var(--em); outline-offset: 3px; }
+.btn.solid { background: var(--sun); color: var(--ink); border-color: var(--sun); }
+.btn:hover { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.1, 1); }
+.reveal.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; }
 }

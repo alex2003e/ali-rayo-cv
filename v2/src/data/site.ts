@@ -23,11 +23,20 @@ export const spans: Span[] = [
   { name: "Ingeniería de Sistemas", sub: "Universidad del Tolima", from: 2026.9, dot: true, color: "var(--pk)", attr: "Grado previsto dic. 2026" },
 ];
 
-export const ledger = [
-  { value: "100.000+", label: "registros de ventas migrados a Odoo, con notas y comentarios" },
-  { value: "200 GB+", label: "de archivos adjuntos trasladados a S3 y abiertos desde Odoo" },
-  { value: "20×", label: "más rendimiento en una migración de 10 años de datos" },
-  { value: "−90 %", label: "de tiempo para corregir un lote fallido" },
+export const stages = [
+  { year: "2020", title: "Técnico en Análisis y Desarrollo", place: "SENA", text: "Primeros sistemas y bases de datos. Aquí empezó todo." },
+  { year: "2022", title: "Desarrollador backend", place: "Mercadeo Virtual", text: "Entre 10 y 15 APIs REST y una migración de 10 años de datos que quedó 20 veces más rápida." },
+  { year: "2022", title: "Freelance", place: "Hotel, restaurantes y pymes", text: "Punto de venta, inventarios y facturación electrónica con la DIAN para negocios reales." },
+  { year: "2023", title: "Tecnólogo en Análisis y Desarrollo", place: "SENA", text: "Título de tecnólogo mientras trabajaba en producción." },
+  { year: "2025", title: "Backend semi-senior", place: "Home Power Colombia", text: "Odoo, microservicios en NestJS, AWS serverless y la migración de 100.000+ registros de ventas." },
+  { year: "2026", title: "Ingeniería de Sistemas", place: "Universidad del Tolima", text: "Último semestre. Grado previsto en diciembre de 2026." },
+];
+
+export const ledger: { value: number; prefix?: string; suffix: string; label: string }[] = [
+  { value: 100000, suffix: "+", label: "registros de ventas migrados a Odoo, con notas y comentarios" },
+  { value: 200, suffix: " GB+", label: "de archivos adjuntos trasladados a S3 y abiertos desde Odoo" },
+  { value: 20, suffix: "×", label: "más rendimiento en una migración de 10 años de datos" },
+  { value: 90, prefix: "−", suffix: " %", label: "de tiempo para corregir un lote fallido" },
 ];
 
 export type Case = { title: string; stack: string; challenge: string; did: string; result: string };

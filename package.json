@@ -12,12 +12,12 @@
     "preview:v2": "PREVIEW=1 astro build --root v2"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
     "react": "19.2.8",
-    "react-dom": "19.2.8",
-    "@fontsource-variable/schibsted-grotesk": "5.3.1"
+    "react-dom": "19.2.8"
   },
   "devDependencies": {
-    "esbuild": "0.28.2",
-    "astro": "7.5.0"
+    "astro": "7.5.0",
+    "esbuild": "0.28.2"
   }
 }

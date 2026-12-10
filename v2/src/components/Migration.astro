@@ -1,15 +1,15 @@
 <section id="migracion" aria-labelledby="t-mig">
-  <div class="txt box">
-    <h2 id="t-mig">Cuatro sistemas, una plataforma</h2>
+  <div class="txt reveal">
+    <h2 id="t-mig" class="mig-h">Cuatro sistemas, una plataforma</h2>
     <p class="who">Home Power Colombia · energía solar · 2025</p>
     <p>
       Las ventas vivían repartidas entre Zoho CRM, Zoho Desk, Sunrun y Palmetto. Construí la migración a Odoo con Lambdas
       en Python y bots en n8n: cada venta llegó con sus notas y comentarios, y los adjuntos quedaron en S3, abiertos desde
       Odoo con URLs prefirmadas para no cargar su base de datos.
     </p>
-    <div><button class="btn" id="play" type="button">Reproducir la migración</button></div>
+    <div><button class="btn" id="play" type="button">Repetir la migración</button></div>
   </div>
-  <div class="flow box" id="flow">
+  <div class="flow reveal" id="flow">
     <div class="packets" id="packets" aria-hidden="true"></div>
     <div class="col"><h3>Origen</h3><div class="node">Zoho CRM</div><div class="node">Zoho Desk</div><div class="node">Sunrun</div><div class="node">Palmetto</div></div>
     <div class="col"><h3>Transporte</h3><div class="node">AWS Lambda<small>Python</small></div><div class="node">Bots n8n<small>orquestación</small></div></div>
@@ -30,7 +30,7 @@
   const fmt = (n: number) => Math.round(n).toLocaleString("es-CO");
   let running = false;
 
-  document.getElementById("play")!.addEventListener("click", () => {
+  const play = () => {
     if (running) return;
     running = true;
     const T = reduce ? 1 : 4200;
@@ -62,29 +62,30 @@
       }
     };
     requestAnimationFrame(tick);
-  });
+  };
+  document.getElementById("play")!.addEventListener("click", play);
+  const auto = new IntersectionObserver((en) => { if (en[0].isIntersecting) { auto.disconnect(); play(); } }, { threshold: 0.5 });
+  auto.observe(flow);
 </script>
 
 <style>
-  section { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); margin-top: 56px; }
-  .txt { padding: clamp(22px, 3vw, 36px); border-right: 0; display: flex; flex-direction: column; gap: 18px; }
-  .txt p { margin: 0; max-width: 44ch; }
-  .who { color: var(--mut); font-size: 14px; }
-  .flow { background: #04140d; color: #eafff5; padding: clamp(18px, 2.5vw, 30px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: center; position: relative; }
-  .col { display: grid; gap: 10px; }
-  h3 { font-size: 13px; font-weight: 700; color: #9fbfb0; }
-  .node { border: 2px solid #eafff5; padding: 10px 12px; font-weight: 700; font-size: 15px; background: #0a2118; }
-  .node small { display: block; font-weight: 400; color: #9fbfb0; font-size: 13px; }
-  .node.hot { background: var(--em); color: #04140d; border-color: var(--em); }
-  .node.hot small { color: #04140d; }
-  .packets { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-  .packets :global(.pk) { position: absolute; width: 10px; height: 10px; background: #ffd6e0; border: 2px solid #04140d; }
-  .count { grid-column: 1 / -1; display: flex; gap: 24px; flex-wrap: wrap; border-top: 2px solid #2f5a47; padding-top: 14px; font-variant-numeric: tabular-nums; }
-  .count b { font-size: clamp(26px, 3vw, 38px); font-weight: 900; display: block; line-height: 1; }
-  .count span { font-size: 13px; color: #9fbfb0; }
-  @media (max-width: 860px) {
-    section { grid-template-columns: 1fr; }
-    .txt { border-right: 2px solid var(--line); border-bottom: 0; }
-  }
+  section { background: var(--ink); color: #fff; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 4vw, 64px); align-items: center; padding: clamp(72px, 10vw, 140px) max(4vw, 18px); }
+  .txt { display: flex; flex-direction: column; gap: 20px; }
+  .txt p { margin: 0; max-width: 46ch; color: #d6dbf5; }
+  .who { color: var(--sun) !important; font-weight: 600; font-size: 15px; }
+  .txt .btn { color: #fff; }
+  .flow { background: #121838; border-radius: 28px; color: #eef0ff; padding: clamp(18px, 2.5vw, 32px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: center; position: relative; overflow: hidden; }
+  .col { display: grid; gap: 10px; position: relative; }
+  h3 { font-size: 13px; font-weight: 600; color: var(--mut-d); }
+  .node { border: 1px solid #2c376e; border-radius: 14px; padding: 11px 14px; font-weight: 600; font-size: 15px; background: #0d1230; }
+  .node small { display: block; font-weight: 400; color: var(--mut-d); font-size: 13px; }
+  .node.hot { background: var(--sun); color: var(--ink); border-color: var(--sun); }
+  .node.hot small { color: var(--ink); }
+  .packets { position: absolute; inset: 0; pointer-events: none; }
+  .packets :global(.pk) { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 12px var(--sun); }
+  .count { grid-column: 1 / -1; display: flex; gap: 32px; flex-wrap: wrap; border-top: 1px solid #2c376e; padding-top: 16px; font-variant-numeric: tabular-nums; }
+  .count b { font-size: clamp(30px, 3.4vw, 48px); font-weight: 800; font-stretch: 120%; letter-spacing: -0.03em; display: block; line-height: 1; }
+  .count span { font-size: 13px; color: var(--mut-d); }
+  @media (max-width: 900px) { section { grid-template-columns: 1fr; } }
   @media (max-width: 520px) { .flow { grid-template-columns: 1fr; } }
 </style>

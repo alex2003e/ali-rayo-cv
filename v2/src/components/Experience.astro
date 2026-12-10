@@ -1,0 +1,112 @@
+---
+import { companies } from "../data/site";
+import Tech from "./Tech.astro";
+import MigrationHP from "./MigrationHP.astro";
+import MigrationMV from "./MigrationMV.astro";
+---
+
+<section id="experiencia" class="band" aria-labelledby="t-exp">
+  <div class="wrap">
+    <div class="hd">
+      <h2 id="t-exp" class="reveal">Experiencia</h2>
+      <p class="reveal">Lo que construí en cada empresa y lo que mejoró después. El código es privado; lo explico a fondo en una entrevista.</p>
+    </div>
+    {
+      companies.map((c) => (
+        <article class="company" id={c.id}>
+          <header class="ch reveal">
+            <div>
+              <p class="meta">{c.dates} · {c.sector}</p>
+              <h3>{c.name}</h3>
+              <p class="role">{c.role}</p>
+            </div>
+            <p class="sum">{c.summary}</p>
+          </header>
+
+          {c.metrics.length > 0 && (
+            <div class="metrics">
+              {c.metrics.map((m) => (
+                <div class="m reveal">
+                  <b data-to={m.value} data-pre={m.prefix ?? ""} data-suf={m.suffix}>
+                    {(m.prefix ?? "") + m.value.toLocaleString("es-CO") + m.suffix}
+                  </b>
+                  <span>{m.label}</span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {c.feature === "migration-hp" && <div class="feat reveal"><MigrationHP /></div>}
+          {c.feature === "migration-mv" && <div class="feat reveal"><MigrationMV /></div>}
+
+          <div class="projects">
+            {c.projects.map((p) => (
+              <div class="p reveal">
+                <h4>{p.title}</h4>
+                {p.tech.length > 0 && <div class="tech">{p.tech.map((t) => <Tech name={t} />)}</div>}
+                <dl>
+                  <div><dt>Reto</dt><dd>{p.challenge}</dd></div>
+                  <div><dt>Lo que hice</dt><dd>{p.did}</dd></div>
+                  <div class="res"><dt>Mejora</dt><dd>{p.result}</dd></div>
+                </dl>
+              </div>
+            ))}
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const io = new IntersectionObserver((entries) => {
+    for (const en of entries) {
+      if (!en.isIntersecting) continue;
+      io.unobserve(en.target);
+      const el = en.target as HTMLElement;
+      const to = Number(el.dataset.to), pre = el.dataset.pre!, suf = el.dataset.suf!;
+      if (reduce) continue;
+      const t0 = performance.now();
+      const tick = (now: number) => {
+        const k = Math.min(1, (now - t0) / 1500), e = 1 - Math.pow(1 - k, 4);
+        el.textContent = pre + Math.round(to * e).toLocaleString("es-CO") + suf;
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }, { threshold: 0.6 });
+  document.querySelectorAll<HTMLElement>("#experiencia b[data-to]").forEach((e) => io.observe(e));
+</script>
+
+<style>
+  .hd { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: end; margin-bottom: clamp(40px, 6vw, 80px); }
+  .hd p { margin: 0; color: var(--mut); max-width: 44ch; }
+  .company { padding-block: clamp(40px, 6vw, 80px); border-top: 1.5px solid var(--ink); display: grid; gap: clamp(28px, 4vw, 48px); }
+  .ch { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 20px 48px; align-items: end; }
+  .meta { margin: 0 0 10px; color: var(--blue); font-weight: 600; font-size: 15px; }
+  h3 { font-size: clamp(40px, 6vw, 88px); font-stretch: 122%; letter-spacing: -0.04em; }
+  .role { margin: 12px 0 0; font-weight: 600; font-size: 18px; }
+  .sum { margin: 0; color: var(--mut); font-size: 18px; }
+  .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .m { background: var(--blue); color: #fff; border-radius: 24px; padding: 22px; display: grid; gap: 10px; align-content: space-between; min-height: 170px; }
+  .m:nth-child(2) { background: var(--ink); }
+  .m:nth-child(3) { background: #fff; color: var(--ink); box-shadow: 0 0 0 1.5px var(--ink) inset; }
+  .m:nth-child(4) { background: var(--sun); color: var(--ink); }
+  .m b { font-size: clamp(32px, 3.1vw, 52px); font-weight: 800; font-stretch: 110%; letter-spacing: -0.04em; line-height: 0.95; font-variant-numeric: tabular-nums; }
+  .m span { font-size: 15px; line-height: 1.35; opacity: 0.85; }
+  .projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .p { background: #fff; border-radius: 24px; padding: clamp(22px, 2.6vw, 32px); display: grid; gap: 14px; align-content: start; box-shadow: 0 0 0 1px rgba(10, 13, 31, 0.06); transition: transform 0.35s, box-shadow 0.35s; }
+  .p:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .p:hover { transform: translateY(-4px); box-shadow: 0 22px 50px -30px rgba(31, 59, 214, 0.45), 0 0 0 1px rgba(10, 13, 31, 0.06); }
+  h4 { margin: 0; font-size: clamp(22px, 2vw, 28px); font-stretch: 115%; letter-spacing: -0.02em; line-height: 1.1; }
+  .tech { display: flex; flex-wrap: wrap; gap: 6px; }
+  dl { margin: 0; display: grid; gap: 12px; }
+  dt { font-size: 13px; font-weight: 600; color: var(--mut); margin-bottom: 2px; }
+  dd { margin: 0; }
+  .res dt { color: var(--blue); }
+  .res dd { font-weight: 700; font-size: 18px; line-height: 1.35; }
+  @media (max-width: 960px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ch { grid-template-columns: 1fr; } }
+  @media (max-width: 720px) { .projects { grid-template-columns: 1fr; } }
+  @media (max-width: 420px) { .metrics { grid-template-columns: 1fr; } .m { min-height: 0; } }
+</style>

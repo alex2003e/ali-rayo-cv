@@ -1,5 +1,6 @@
 ---
 import { ownProjects } from "../data/site";
+import Tech from "./Tech.astro";
 ---
 
 <section id="propios" class="band own" aria-labelledby="t-prop">
@@ -10,7 +11,7 @@ import { ownProjects } from "../data/site";
         ownProjects.map((p) => (
           <li class="reveal">
             <h3>{p.href ? <a href={p.href}>{p.name}</a> : p.name}</h3>
-            <p>{p.text}</p>
+            <div class="body"><p>{p.text}</p>{p.tech.length > 0 && <div class="tech">{p.tech.map((t) => <Tech name={t} />)}</div>}</div>
             <span>{p.status}</span>
           </li>
         ))
@@ -26,7 +27,9 @@ import { ownProjects } from "../data/site";
   li:hover { padding-inline: 18px; background: #fff; }
   h3 { font-size: clamp(24px, 2.6vw, 36px); font-stretch: 115%; letter-spacing: -0.02em; }
   h3 a { text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .body { display: grid; gap: 12px; }
   p { margin: 0; color: var(--mut); }
+  .tech { display: flex; flex-wrap: wrap; gap: 6px; }
   span { font-size: 14px; font-weight: 600; text-align: right; color: var(--blue); }
   @media (max-width: 760px) { li { grid-template-columns: 1fr; } span { text-align: left; } }
 </style>

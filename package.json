@@ -18,6 +18,9 @@
   },
   "devDependencies": {
     "astro": "7.5.0",
-    "esbuild": "0.28.2"
+    "aws-icons": "^3.3.0",
+    "devicon": "^2.18.0",
+    "esbuild": "0.28.2",
+    "simple-icons": "^16.40.0"
   }
 }

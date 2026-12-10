@@ -1,0 +1,40 @@
+---
+import { contact } from "../data/site";
+---
+
+<footer id="contacto" aria-labelledby="t-con">
+  <div class="wrap">
+    <h2 id="t-con">¿Construimos algo juntos?</h2>
+    <a class="mail" href={`mailto:${contact.email}`}>{contact.email}</a>
+    <div class="links">
+      <button class="btn" id="copy" type="button" data-email={contact.email}>Copiar correo</button>
+      <a class="btn" href={contact.github}>GitHub</a>
+      <a class="btn" href={contact.linkedin}>LinkedIn</a>
+      <a class="btn" href="/">Versión clásica del sitio</a>
+    </div>
+    <small>{contact.city} · {contact.phone}</small>
+  </div>
+</footer>
+
+<script>
+  const btn = document.getElementById("copy") as HTMLButtonElement;
+  btn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(btn.dataset.email!);
+      btn.textContent = "Correo copiado";
+    } catch {
+      btn.textContent = "Cópialo de arriba";
+    }
+    setTimeout(() => (btn.textContent = "Copiar correo"), 2200);
+  });
+</script>
+
+<style>
+  footer { margin-top: 56px; background: var(--em); color: #04140d; border-top: 2px solid var(--line); }
+  .wrap { padding-block: clamp(36px, 6vw, 72px); display: grid; gap: 22px; }
+  .mail { font-size: clamp(30px, 6.4vw, 84px); font-weight: 900; letter-spacing: -0.03em; line-height: 1; overflow-wrap: anywhere; text-decoration: none; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { background: transparent; color: #04140d; border-color: #04140d; }
+  .btn:hover { background: #04140d; color: #fff; }
+  small { font-size: 14px; }
+</style>

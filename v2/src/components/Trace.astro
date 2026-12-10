@@ -1,0 +1,66 @@
+---
+import { spans, traceRange } from "../data/site";
+const pct = (y: number) => ((y - traceRange.from) / (traceRange.to - traceRange.from)) * 100;
+const rows = spans.map((s, i) => {
+  const left = pct(s.from);
+  const width = s.dot ? 1.4 : pct(s.to ?? s.from) - left;
+  const delay = `${(0.15 + i * 0.14).toFixed(2)}s`;
+  const right = left + width > 78;
+  return { ...s, left, width, delay, right };
+});
+---
+
+<section id="traza" aria-labelledby="t-traza">
+  <div class="th"><h2 id="t-traza">Trayectoria</h2><span>Cada tramo es una etapa; la barra marca sus fechas reales.</span></div>
+  <div class="axis"><div></div><div class="yrs">{traceRange.years.map((y) => <i style={`left:${pct(y + 0.5)}%`}>{y}</i>)}</div></div>
+  {
+    rows.map((r) => (
+      <div class="span">
+        <div class="nm">
+          {r.name}
+          <small>{r.sub}</small>
+        </div>
+        <div class="lane">
+          <span
+            class:list={["bar", { dot: r.dot }]}
+            style={`left:${r.left}%;width:${r.width}%;--d:${r.delay};${r.color ? `--c:${r.color}` : ""}`}
+          />
+          <span
+            class="attr"
+            style={`${r.right ? `right:${100 - r.left + 1}%;padding:0 10px 0 0` : `left:${r.left + r.width}%`};--d:${r.delay}`}
+          >
+            {r.attr}
+          </span>
+        </div>
+      </div>
+    ))
+  }
+</section>
+
+<style>
+  section { border: 2px solid var(--line); margin-top: -2px; }
+  .th { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; padding: 14px 18px; border-bottom: 2px solid var(--line); }
+  .th h2 { font-size: clamp(24px, 2.6vw, 32px); }
+  .th span { color: var(--mut); font-size: 14px; }
+  .axis, .span { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr); align-items: center; }
+  .axis { border-bottom: 1px solid var(--line); font-size: 13px; color: var(--mut); font-variant-numeric: tabular-nums; }
+  .yrs { position: relative; height: 30px; }
+  .yrs i { position: absolute; top: 7px; transform: translateX(-50%); font-style: normal; }
+  .span { border-bottom: 1px solid color-mix(in oklab, var(--line) 25%, transparent); min-height: 58px; }
+  .span:last-child { border-bottom: 0; }
+  .nm { padding: 8px 18px; font-weight: 700; font-size: 15px; line-height: 1.25; }
+  .nm small { display: block; font-weight: 400; color: var(--mut); font-size: 13px; }
+  .lane { position: relative; height: 100%; min-height: 58px; background: repeating-linear-gradient(90deg, transparent 0 calc(100% / 7 - 1px), color-mix(in oklab, var(--line) 12%, transparent) calc(100% / 7 - 1px) calc(100% / 7)); }
+  .bar { position: absolute; top: 50%; height: 22px; transform: translateY(-50%) scaleX(0); transform-origin: left; background: var(--c, var(--em)); border: 2px solid var(--line); animation: grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; animation-delay: var(--d); }
+  .bar.dot { width: 14px !important; height: 14px; border-radius: 50%; }
+  @keyframes grow { to { transform: translateY(-50%) scaleX(1); } }
+  .attr { position: absolute; top: 50%; transform: translateY(-50%); font-size: 13px; font-weight: 700; white-space: nowrap; padding-left: 10px; opacity: 0; animation: fade 0.4s forwards; animation-delay: calc(var(--d) + 0.7s); }
+  @keyframes fade { to { opacity: 1; } }
+  .span:hover .nm { color: var(--emk); }
+  @media (max-width: 700px) {
+    .axis, .span { grid-template-columns: minmax(0, 9em) minmax(0, 1fr); }
+    .nm { padding: 8px 10px; font-size: 14px; }
+    .attr { display: none; }
+    .yrs i:nth-child(even) { display: none; }
+  }
+</style>

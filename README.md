@@ -51,3 +51,13 @@ npm run preview   # sirve dist/ en local
 ```
 
 Contacto: alirayopuches@gmail.com · [LinkedIn](https://linkedin.com/in/ali-rayo)
+
+## Versión 2 (Astro) en `/v2`
+
+La carpeta `v2/` es un portafolio nuevo hecho con [Astro](https://astro.build), que convive con la versión clásica:
+
+- `npm run dev:v2`: servidor de desarrollo de la v2.
+- `npm run build`: compila la v2 en `public/v2/` y luego la versión clásica; todo queda en `dist/`.
+- En producción: la clásica en `/` y la nueva en `/v2`.
+
+Contenido en `v2/src/data/site.ts`; cada sección es un componente en `v2/src/components/`.

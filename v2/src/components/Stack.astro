@@ -1,0 +1,21 @@
+---
+import { stack } from "../data/site";
+---
+
+<section id="stack" aria-labelledby="t-stack">
+  <h2 id="t-stack">Con qué trabajo</h2>
+  {stack.map(([k, v]) => <div class="row"><b>{k}</b><span>{v}</span></div>)}
+</section>
+
+<style>
+  section { margin-top: 56px; border: 2px solid var(--line); }
+  h2 { padding: 22px 18px; border-bottom: 2px solid var(--line); }
+  .row { display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr); border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom: 0; }
+  b { padding: 14px 18px; border-right: 2px solid var(--line); font-weight: 700; }
+  span { padding: 14px 18px; }
+  @media (max-width: 600px) {
+    .row { grid-template-columns: 1fr; }
+    b { border-right: 0; padding-bottom: 0; }
+  }
+</style>

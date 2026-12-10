@@ -1,3 +1,5 @@
 node_modules
 dist
 .ssr
+public/v2
+v2/.astro

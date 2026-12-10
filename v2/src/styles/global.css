@@ -1,0 +1,36 @@
+/* VOICE: seguro y técnico, frases cortas, cifras verificadas.
+   IDEA: la carrera como una traza distribuida (OpenTelemetry): cada empresa es un tramo, cada logro un atributo.
+   PICTURE: la cascada de tramos dibujándose sobre los años, junto al retrato en un bloque rosa.
+   COLOUR and TYPE: blanco, esmeralda #00a86b, rosa #ffd6e0, negro; noche #04140d. Schibsted Grotesk.
+   LAYOUT: página cortada en rectángulos como una caja de medicamento; bordes negros de 2px. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #04140d);
+  --ink: light-dark(#0a0a0a, #eafff5);
+  --mut: light-dark(#4b524e, #9fbfb0);
+  --em: #00a86b;
+  --emk: light-dark(#007a4e, #3ddc9a);
+  --pk: light-dark(#ffd6e0, #4a2430);
+  --pki: light-dark(#0a0a0a, #ffd6e0);
+  --line: light-dark(#0a0a0a, #2f5a47);
+  --font: "Schibsted Grotesk Variable", system-ui, sans-serif;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 72px; scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--font); overflow-x: clip; }
+h1, h2, h3 { font-weight: 800; line-height: 1.05; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(32px, 4.4vw, 52px); letter-spacing: -0.02em; }
+a { color: inherit; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 max(4vw, 16px); }
+.box { border: 2px solid var(--line); }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px;
+  border: 2px solid var(--line); background: var(--bg); color: var(--ink);
+  font: 700 16px var(--font); text-decoration: none; cursor: pointer;
+}
+.btn:hover { background: var(--ink); color: var(--bg); }
+:focus-visible { outline: 3px solid var(--em); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+}

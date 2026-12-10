@@ -1,0 +1,18 @@
+<header class="nav">
+  <div class="wrap">
+    <b><i></i>Ali Rayo</b>
+    <nav aria-label="Secciones">
+      <a href="#traza">Trayectoria</a><a href="#casos">Casos</a><a href="#propios">Propios</a><a href="#contacto">Contacto</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .nav { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 2px solid var(--line); }
+  .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; flex-wrap: wrap; }
+  b { font-size: 19px; font-weight: 900; letter-spacing: -0.01em; }
+  i { display: inline-block; width: 12px; height: 12px; background: var(--em); margin-right: 8px; }
+  nav { display: flex; gap: 22px; flex-wrap: wrap; align-items: center; }
+  nav a { text-decoration: none; font-weight: 500; color: var(--mut); }
+  nav a:hover { color: var(--ink); }
+</style>

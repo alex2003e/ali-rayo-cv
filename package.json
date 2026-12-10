@@ -8,7 +8,8 @@
     "build": "npm run build:v2 && node build.mjs",
     "build:v2": "astro build --root v2",
     "dev:v2": "astro dev --root v2",
-    "preview": "npx --yes serve dist"
+    "preview": "npx --yes serve dist",
+    "preview:v2": "PREVIEW=1 astro build --root v2"
   },
   "dependencies": {
     "react": "19.2.8",

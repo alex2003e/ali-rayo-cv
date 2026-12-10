@@ -3,3 +3,4 @@ dist
 .ssr
 public/v2
 v2/.astro
+.preview-v2

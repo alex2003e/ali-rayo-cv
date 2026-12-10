@@ -14,7 +14,7 @@ export type Stage = { year: string; title: string; place: string; text?: string;
 export const stages: Stage[] = [
   { year: "2020", title: "Técnico en Análisis y Desarrollo", place: "SENA", text: "Primeros sistemas y bases de datos. Aquí empezó todo." },
   { year: "2022", title: "Desarrollador backend", place: "Mercadeo Virtual", text: "APIs REST, microservicios y una migración de 10 años de datos que quedó 20 veces más rápida.", tech: ["NestJS", "Python", "C#", "MongoDB"] },
-  { year: "2022", title: "Freelance", place: "Hotel, restaurantes y pymes", text: "Punto de venta, inventarios y facturación electrónica con la DIAN para negocios reales." },
+  { year: "2022", title: "Freelance", place: "Hotel, restaurantes y pymes", text: "Software a la medida en C# y Laravel, y automatizaciones en Python para negocios reales.", tech: ["C#", "Laravel", "Python"] },
   { year: "2023", title: "Tecnólogo en Análisis y Desarrollo", place: "SENA", text: "Título de tecnólogo mientras trabajaba en producción." },
   { year: "2025", title: "Backend semi-senior", place: "Home Power Colombia", text: "Odoo, microservicios en NestJS, AWS serverless y la migración de 100.000+ registros de ventas.", tech: ["NestJS", "Odoo", "AWS Lambda", "n8n"], hl: true },
   {
@@ -142,17 +142,17 @@ export const companies: Company[] = [
     projects: [
       {
         title: "Hotel y restaurante",
-        tech: [],
+        tech: ["C#"],
         challenge: "El negocio necesitaba vender, controlar inventario y facturar electrónicamente.",
-        did: "Punto de venta, inventarios y facturación electrónica integrada con la DIAN.",
+        did: "Software de gestión propio en C#: punto de venta, inventarios y facturación electrónica integrada con la DIAN.",
         result: "Ventas, inventario y facturas en un solo sistema propio.",
       },
       {
         title: "Pymes y comercios",
-        tech: [],
-        challenge: "Comercios pequeños con pedidos, inventario y atención manual.",
-        did: "Módulos de pedidos, inventario y facturación con Siigo y la DIAN, y asistentes de atención con OpenAI.",
-        result: "Procesos de venta y atención automatizados para cada comercio.",
+        tech: ["PHP", "Laravel", "Python"],
+        challenge: "Comercios pequeños con pedidos, inventario y reportes de ventas que se cargaban a mano en su software contable.",
+        did: "Sistemas a la medida en PHP con Laravel para pedidos, inventario y facturación, y automatizaciones en Python que suben los reportes de ventas a plataformas como Siigo y Loggro.",
+        result: "Los reportes de ventas llegan solos a la plataforma contable de cada comercio, sin cargarlos a mano.",
       },
     ],
   },

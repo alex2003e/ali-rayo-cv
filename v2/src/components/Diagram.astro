@@ -57,7 +57,10 @@ const accents = flow.nodes.filter((n) => n.accent).map((n) => n.label.split("\n"
 
 <style>
   .diagram { margin: 0; }
-  .fitbox { overflow-x: auto; }
+  .fitbox { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .fitbox::-webkit-scrollbar { height: 4px; }
+  .fitbox::-webkit-scrollbar-thumb { background: var(--line); }
+  .fitbox::-webkit-scrollbar-track { background: transparent; }
   .stage { position: relative; width: max-content; }
   pre { color: #b9c2ee; }
   .pks { position: absolute; inset: 0; pointer-events: none; font-family: var(--font); font-variation-settings: "wdth" 100; line-height: 1.12; }

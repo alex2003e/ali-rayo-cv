@@ -44,10 +44,18 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
           const ratio = probe.getBoundingClientRect().width / 100 / 100;
           probe.remove();
           const max = Number(pre.dataset.max || 64), min = Number(pre.dataset.min || 4);
-          const fs = Math.max(min, Math.min(max, box.clientWidth / (cols * ratio)));
+          if (box.clientWidth === 0) continue; // panel oculto: se ajusta cuando se muestre
+          let fs = Math.max(min, Math.min(max, box.clientWidth / (cols * ratio)));
           pre.style.fontSize = `${Math.floor(fs * 10) / 10}px`;
+          // Algunos sistemas redondean el ancho de los caracteres pequeños: se corrige con el ancho real.
+          for (let i = 0; i < 4 && pre.scrollWidth > box.clientWidth + 0.5 && fs > min; i++) {
+            fs = Math.max(min, fs * (box.clientWidth / pre.scrollWidth) - 0.1);
+            pre.style.fontSize = `${Math.floor(fs * 10) / 10}px`;
+          }
         }
       };
+      (window as any).__fit = fit;
+      addEventListener("panel:show", () => requestAnimationFrame(fit));
       document.fonts.ready.then(fit);
       new ResizeObserver(fit).observe(document.body);
       fit();

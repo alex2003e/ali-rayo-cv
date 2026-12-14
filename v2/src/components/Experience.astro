@@ -58,24 +58,44 @@ import MigrationMV from "./MigrationMV.astro";
           {c.feature === "migration-hp" && <MigrationHP />}
           {c.feature === "migration-mv" && <MigrationMV />}
 
-          <h4 class="rt"><span class="cmt">$ ls</span> retos/{c.id}</h4>
-          <ol class="challenges">
+          <div class="explorer">
+            <div class="tree" role="tablist" aria-orientation="vertical" aria-label={`Proyectos en ${c.name}`}>
+              <p class="tree-hd"><span class="cmt">$ ls</span> retos/{c.id}/</p>
+              {c.projects.map((p, j) => (
+                <button role="tab" type="button" id={`pt-${c.id}-${j}`} aria-controls={`pj-${c.id}-${j}`} aria-selected={j === 0 ? "true" : "false"} tabindex={j === 0 ? 0 : -1}>
+                  <span class="br" aria-hidden="true">{j === c.projects.length - 1 ? "`--" : "|--"}</span>
+                  <span class="pn">{p.title}</span>
+                </button>
+              ))}
+            </div>
+
             {c.projects.map((p, j) => (
-              <li class="ch-card box">
-                <div class="txt">
+              <div class="pj" role="tabpanel" id={`pj-${c.id}-${j}`} aria-labelledby={`pt-${c.id}-${j}`} hidden={j !== 0}>
+                <header class="pj-hd">
                   <span class="idx">// reto {j + 1} de {c.projects.length}</span>
-                  <h5>{p.title}</h5>
+                  <h4>{p.title}</h4>
                   {p.tech.length > 0 && <div class="tech">{p.tech.map((t) => <Tech name={t} />)}</div>}
-                  <dl>
-                    <div><dt>El reto</dt><dd>{p.challenge}</dd></div>
-                    <div><dt>Lo que hice</dt><dd>{p.did}</dd></div>
-                    <div class="res"><dt>Mejora</dt><dd>{p.result}</dd></div>
-                  </dl>
-                </div>
-                {p.flow && <Diagram flow={p.flow} label={`Diagrama: ${p.title}. ${p.did}`} />}
-              </li>
+                </header>
+                <ol class="steps">
+                  <li class="step box"><p class="sl"><span class="n">01</span> el reto</p><p>{p.challenge}</p></li>
+                  <li class="step box"><p class="sl"><span class="n">02</span> lo que hice</p><p>{p.did}</p></li>
+                  <li class="step box res"><p class="sl"><span class="n">03</span> mejora</p><p>{p.result}</p></li>
+                </ol>
+                {p.flow && (
+                  <div class="flow box">
+                    <p class="sl"><span class="cmt">$ cat</span> flujo.txt</p>
+                    <Diagram flow={p.flow} label={`Diagrama: ${p.title}. ${p.did}`} max={16} />
+                  </div>
+                )}
+                {c.projects.length > 1 && (
+                  <div class="pager">
+                    <button type="button" class="btn" data-go={-1} disabled={j === 0}>anterior</button>
+                    <button type="button" class="btn" data-go={1} disabled={j === c.projects.length - 1}>siguiente reto</button>
+                  </div>
+                )}
+              </div>
             ))}
-          </ol>
+          </div>
         </article>
       ))
     }
@@ -101,7 +121,7 @@ import MigrationMV from "./MigrationMV.astro";
   }, { threshold: 0.6 });
   document.querySelectorAll<HTMLElement>("#experiencia b[data-to]").forEach((e) => io.observe(e));
 
-  const tabs = [...document.querySelectorAll<HTMLButtonElement>('#experiencia [role="tab"]')];
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('#experiencia .tabs [role="tab"]')];
   const show = (k: string, focus = false) => {
     for (const t of tabs) {
       const on = t.dataset.k === k;
@@ -125,6 +145,33 @@ import MigrationMV from "./MigrationMV.astro";
       show(tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length].dataset.k!, true);
     });
   }
+  // Proyectos dentro de cada empresa: uno abierto a la vez.
+  for (const ex of document.querySelectorAll<HTMLElement>("#experiencia .explorer")) {
+    const pts = [...ex.querySelectorAll<HTMLButtonElement>('.tree [role="tab"]')];
+    const pjs = [...ex.querySelectorAll<HTMLElement>(".pj")];
+    const open = (i: number, focus = false) => {
+      pts.forEach((t, j) => { t.setAttribute("aria-selected", String(i === j)); t.tabIndex = i === j ? 0 : -1; });
+      pjs.forEach((p, j) => { p.hidden = i !== j; });
+      const p = pjs[i];
+      p.classList.remove("enter"); void p.offsetWidth; p.classList.add("enter");
+      requestAnimationFrame(() => (window as any).__fit?.());
+      if (focus) pts[i].focus();
+    };
+    pts.forEach((t, i) => {
+      t.addEventListener("click", () => open(i));
+      t.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+        e.preventDefault();
+        open((i + (e.key === "ArrowDown" ? 1 : pts.length - 1)) % pts.length, true);
+      });
+    });
+    pjs.forEach((p, i) => p.querySelectorAll<HTMLButtonElement>("[data-go]").forEach((b) => b.addEventListener("click", () => {
+      open(i + Number(b.dataset.go));
+      const top = ex.getBoundingClientRect().top;
+      if (top < 0) scrollBy({ top: top - 90, behavior: reduce ? "auto" : "smooth" });
+    })));
+  }
+
   const fromHash = () => { const h = location.hash.slice(1); if (tabs.some((t) => t.dataset.k === h)) show(h); };
   addEventListener("hashchange", fromHash); fromHash();
 </script>
@@ -158,20 +205,44 @@ import MigrationMV from "./MigrationMV.astro";
   .m b { font-size: clamp(26px, 2.6vw, 42px); font-weight: 800; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; color: var(--sun); text-shadow: 0 0 18px rgba(255, 207, 63, 0.45); }
   .m:nth-child(even) b { color: var(--cyan); text-shadow: 0 0 18px rgba(89, 227, 255, 0.45); }
   .m span { font-size: 13px; line-height: 1.5; color: var(--mut); }
-  .rt { font-size: clamp(16px, 1.6vw, 20px); margin-top: 8px; }
-  .challenges { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
-  .ch-card { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 24px clamp(24px, 3vw, 44px); align-items: center; }
+  .explorer { display: grid; grid-template-columns: minmax(220px, 3fr) minmax(0, 9fr); gap: clamp(20px, 3vw, 40px); align-items: start; }
+  .tree { position: sticky; top: 90px; display: grid; gap: 2px; padding: 16px 0; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); }
+  .tree-hd { margin: 0 0 8px; font-size: 13px; font-weight: 700; }
+  .tree button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding: 8px 10px; font: 13px/1.45 var(--font); color: var(--mut); border-left: 2px solid transparent; transition: color 0.2s, background 0.2s; }
+  .tree .br { color: var(--dim); }
+  .tree button:hover { color: var(--ink); }
+  .tree button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  .tree button[aria-selected="true"] { color: var(--ink); font-weight: 700; background: rgba(89, 227, 255, 0.07); border-left-color: var(--cyan); }
+  .tree button[aria-selected="true"] .br { color: var(--cyan); }
+  .pj { display: grid; gap: 18px; }
+  .pj[hidden] { display: none; }
+  .pj.enter { animation: enter 0.4s steps(5); }
+  .pj-hd { display: grid; gap: 8px; }
   .idx { font-size: 12px; color: var(--dim); }
-  h5 { margin: 6px 0 12px; font-size: clamp(19px, 1.8vw, 24px); line-height: 1.2; }
-  .tech { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
-  dl { margin: 0; display: grid; gap: 12px; font-size: 14px; }
-  dt { font-size: 12px; color: var(--dim); margin-bottom: 2px; }
-  dt::before { content: "# "; }
-  dd { margin: 0; color: #d3d9f7; }
-  .res { padding: 10px 12px; border: 1px solid rgba(255, 207, 63, 0.45); background: rgba(255, 207, 63, 0.06); }
-  .res dt { color: var(--sun); }
-  .res dd { font-weight: 700; color: #fff; }
-  @media (max-width: 1060px) { .ch-card { grid-template-columns: 1fr; } }
+  h4 { font-size: clamp(22px, 2.2vw, 30px); line-height: 1.15; letter-spacing: -0.02em; }
+  .tech { display: flex; flex-wrap: wrap; gap: 6px; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .step { display: grid; align-content: start; gap: 10px; padding: 18px 20px; }
+  .step p { margin: 0; font-size: 14px; line-height: 1.6; color: #d3d9f7; }
+  .sl { font-size: 12px !important; color: var(--dim) !important; }
+  .sl .n { color: var(--cyan); font-weight: 700; margin-right: 4px; }
+  .res { border-color: rgba(255, 207, 63, 0.5); background: rgba(255, 207, 63, 0.05); }
+  .res .n { color: var(--sun); }
+  .res p:last-child { color: #fff; font-weight: 700; }
+  .flow { display: grid; gap: 14px; padding: 18px 20px; }
+  .flow .sl { margin: 0; }
+  .pager { display: flex; justify-content: space-between; gap: 10px; }
+  .pager .btn { min-height: 40px; font-size: 13px; }
+  .pager .btn:disabled { opacity: 0.35; cursor: default; pointer-events: none; }
+  @media (max-width: 1100px) { .steps { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) {
+    .explorer { grid-template-columns: 1fr; }
+    .tree { position: static; grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; padding: 10px 0; scrollbar-width: thin; }
+    .tree-hd { display: none; }
+    .tree button { border-left: 0; border-bottom: 2px solid transparent; }
+    .tree button[aria-selected="true"] { border-bottom-color: var(--cyan); }
+    .tree .br { display: none; }
+  }
   @media (max-width: 960px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ch { grid-template-columns: 1fr; } }
   @media (max-width: 720px) { .tabs { grid-template-columns: 1fr; } }
   @media (max-width: 420px) { .metrics { grid-template-columns: 1fr; } .m { min-height: 0; } }

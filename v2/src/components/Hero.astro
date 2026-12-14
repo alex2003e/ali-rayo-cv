@@ -24,6 +24,8 @@ const nameCols = Math.max(...fig.name.map((l) => l.length));
         <a class="btn" href={`${base}${contact.cv}`}>descargar cv</a>
       </div>
     </div>
+    <div class="right">
+    <div class="core" aria-hidden="true"></div>
     <aside class="status box" aria-label="Resumen">
       <p class="cmt">$ cat estado.txt</p>
       <dl>
@@ -35,15 +37,17 @@ const nameCols = Math.max(...fig.name.map((l) => l.length));
         <div><dt>estado</dt><dd class="ok">disponible<span class="blink"></span></dd></div>
       </dl>
     </aside>
+    </div>
   </div>
 </section>
 
 <script>
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // Galaxia de caracteres alrededor del retrato.
+  // Galaxia de caracteres: el núcleo queda sobre el panel de estado, que la deja ver alrededor.
   const cv = document.getElementById("galaxy") as HTMLCanvasElement;
   const g = cv.getContext("2d")!;
-  const pic = document.querySelector<HTMLElement>(".hero .status")!;
+  const core = document.querySelector<HTMLElement>(".hero .core")!;
+  const panel = document.querySelector<HTMLElement>(".hero .status")!;
   const CH = ".:-=+*o#%@";
   const COL = ["#c8d0ff", "#59e3ff", "#8e97c4", "#ff4fd8", "#ffcf3f"];
   type P = { r: number; arm: number; off: number; ch: string; c: string; s: number };
@@ -60,19 +64,29 @@ const nameCols = Math.max(...fig.name.map((l) => l.length));
   };
   const draw = (t: number) => {
     g.clearRect(0, 0, W, H);
-    const pr = pic.getBoundingClientRect(), cr = cv.getBoundingClientRect();
-    const cx = pr.left - cr.left + pr.width / 2, cy = pr.top - cr.top + pr.height * 0.45;
-    const R = Math.max(pr.width, 300) * 1.05;
+    const pr = core.getBoundingClientRect(), cr = cv.getBoundingClientRect(), br = panel.getBoundingClientRect();
+    const cx = pr.left - cr.left + pr.width / 2, cy = pr.top - cr.top + pr.height / 2;
+    const R = Math.max(pr.width, 300) * 0.95;
+    // Hueco del panel (con margen) para que el texto se lea limpio.
+    const bx0 = br.left - cr.left - 10, bx1 = br.right - cr.left + 10, by0 = br.top - cr.top - 10, by1 = br.bottom - cr.top + 10;
     const rot = reduce ? 0 : t / 30000;
     for (const p of pts) {
       const a = p.arm * 2.094 + p.r * 4.6 + p.off + rot * (1.5 - p.r);
       const x = cx + Math.cos(a) * p.r * R * 1.25, y = cy + Math.sin(a) * p.r * R * 0.5;
+      if (x > bx0 && x < bx1 && y > by0 && y < by1) continue;
       g.globalAlpha = 0.25 + (1 - Math.min(1, p.r)) * 0.6;
       g.fillStyle = p.c;
       g.font = `${p.s}px ui-monospace, monospace`;
       g.fillText(p.ch, x, y);
     }
+    // Núcleo brillante.
+    const glow = g.createRadialGradient(cx, cy, 0, cx, cy, R * 0.32);
+    glow.addColorStop(0, "rgba(200, 225, 255, 0.35)");
+    glow.addColorStop(0.35, "rgba(89, 227, 255, 0.10)");
+    glow.addColorStop(1, "rgba(89, 227, 255, 0)");
     g.globalAlpha = 1;
+    g.fillStyle = glow;
+    g.fillRect(cx - R, cy - R, R * 2, R * 2);
     if (!reduce) requestAnimationFrame(draw);
   };
   new ResizeObserver(resize).observe(cv);
@@ -92,7 +106,9 @@ const nameCols = Math.max(...fig.name.map((l) => l.length));
   .lede { margin: 0; max-width: 58ch; color: #cdd3f5; }
   .cta { display: flex; gap: 10px; flex-wrap: wrap; }
   .pic { margin: 0; position: relative; }
-  .status { justify-self: end; width: min(400px, 100%); font-size: 14px; background: rgba(5, 6, 15, 0.94); }
+  .right { display: grid; justify-items: end; gap: 0; }
+  .core { width: min(400px, 100%); height: clamp(180px, 30vh, 300px); }
+  .status { width: min(400px, 100%); font-size: 14px; background: rgba(5, 6, 15, 0.55); }
   .status .cmt { margin: 0 0 12px; }
   dl { margin: 0; display: grid; gap: 8px; }
   dl div { display: grid; grid-template-columns: 13ch minmax(0, 1fr); gap: 10px; }
@@ -100,5 +116,5 @@ const nameCols = Math.max(...fig.name.map((l) => l.length));
   dt::after { content: ":"; }
   dd { margin: 0; color: var(--ink); }
   .ok { color: var(--sun); }
-  @media (max-width: 900px) { .inner { grid-template-columns: 1fr; } .status { justify-self: start; } }
+  @media (max-width: 900px) { .inner { grid-template-columns: 1fr; } .right { justify-items: start; } .core { height: 160px; } }
 </style>

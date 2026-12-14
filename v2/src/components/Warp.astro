@@ -1,0 +1,131 @@
+---
+// Transición entre secciones: al usar un enlace interno, salto al hiperespacio en ASCII con el comando
+// de destino, y al llegar el título de la sección se decodifica. También marca la sección actual en el menú.
+---
+
+<div class="warp" aria-hidden="true">
+  <canvas></canvas>
+  <p class="cmd"><span class="pr">$</span> <span class="txt"></span><span class="blink"></span></p>
+</div>
+
+<script>
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const box = document.querySelector<HTMLElement>(".warp")!;
+  const cv = box.querySelector("canvas")!;
+  const g = cv.getContext("2d")!;
+  const txt = box.querySelector<HTMLElement>(".txt")!;
+  const NAMES: Record<string, string> = { top: "inicio", trayectoria: "trayectoria", experiencia: "experiencia", propios: "propios", stack: "stack", contacto: "contacto" };
+  const COL = ["#e9ecff", "#59e3ff", "#8e97c4", "#ff4fd8", "#ffcf3f"];
+  const GLYPH = "-=~*+";
+
+  // ---- Decodificación de títulos ASCII ----
+  const NOISE = "#@%&*+=-:;/\\|<>01";
+  const decode = (pre: HTMLElement) => {
+    const final = pre.dataset.final ?? (pre.dataset.final = pre.textContent || "");
+    if (reduce) { pre.textContent = final; return; }
+    const cols = Math.max(...final.split("\n").map((l) => l.length));
+    const t0 = performance.now(), D = 700;
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / D);
+      const edge = k * (cols + 8);
+      pre.textContent = final.split("\n").map((line) =>
+        [...line].map((ch, i) => (ch === " " || i < edge - 8 ? ch : i < edge ? NOISE[(Math.random() * NOISE.length) | 0] : " ")).join("")
+      ).join("\n");
+      if (k < 1) requestAnimationFrame(step); else pre.textContent = final;
+    };
+    requestAnimationFrame(step);
+  };
+  const figs = [...document.querySelectorAll<HTMLElement>("pre[data-decode]")];
+  const seen = new IntersectionObserver((es) => {
+    for (const e of es) if (e.isIntersecting) { decode(e.target as HTMLElement); seen.unobserve(e.target); }
+  }, { threshold: 0.4 });
+  figs.forEach((f) => seen.observe(f));
+
+  // ---- Sección actual en el menú y barra de progreso ----
+  const links = [...document.querySelectorAll<HTMLAnchorElement>(".nav nav a")];
+  const secs = links.map((a) => document.getElementById(a.hash.slice(1))).filter(Boolean) as HTMLElement[];
+  const prog = document.querySelector<HTMLElement>(".nav .prog");
+  const onScroll = () => {
+    const y = scrollY + innerHeight * 0.35;
+    let cur = "";
+    for (const s of secs) if (s.offsetTop <= y) cur = s.id;
+    for (const a of links) a.setAttribute("aria-current", String(a.hash === "#" + cur));
+    const max = document.documentElement.scrollHeight - innerHeight;
+    prog?.style.setProperty("--p", String(max > 0 ? scrollY / max : 0));
+  };
+  addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  // ---- Salto al hiperespacio ----
+  type S = { x: number; y: number; z: number; c: string; ch: string };
+  let stars: S[] = [], W = 0, H = 0, busy = false;
+  const size = () => {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    stars = Array.from({ length: 420 }, () => ({ x: (Math.random() - 0.5) * 2, y: (Math.random() - 0.5) * 2, z: Math.random(), c: COL[Math.random() < 0.08 ? 3 : Math.random() < 0.08 ? 4 : (Math.random() * 3) | 0], ch: GLYPH[(Math.random() * GLYPH.length) | 0] }));
+  };
+
+  const go = (target: HTMLElement, hash: string) => {
+    if (busy) return;
+    if (reduce) { target.scrollIntoView(); history.pushState(null, "", hash); return; }
+    busy = true;
+    size();
+    const label = `cd ./${NAMES[target.id] ?? target.id}`;
+    txt.textContent = "";
+    box.classList.add("on");
+    const t0 = performance.now(), D = 1100;
+    let jumped = false;
+    const frame = (t: number) => {
+      const k = Math.min(1, (t - t0) / D);
+      // Velocidad: acelera, pico a la mitad, frena.
+      const v = Math.sin(Math.PI * k);
+      txt.textContent = label.slice(0, Math.ceil(Math.min(1, k * 2.4) * label.length));
+      g.fillStyle = `rgba(5, 6, 15, ${0.35 + 0.4 * (1 - v)})`;
+      g.fillRect(0, 0, W, H);
+      g.font = "12px ui-monospace, monospace";
+      const cx = W / 2, cy = H / 2;
+      for (const s of stars) {
+        s.z -= 0.004 + v * 0.05;
+        if (s.z <= 0.02) { s.z = 1; s.x = (Math.random() - 0.5) * 2; s.y = (Math.random() - 0.5) * 2; }
+        const px = cx + (s.x / s.z) * W * 0.25, py = cy + (s.y / s.z) * H * 0.25;
+        const len = 1 + Math.floor(v * 9 * (1 - s.z));
+        const dx = (px - cx) / Math.hypot(px - cx, py - cy || 1), dy = (py - cy) / Math.hypot(px - cx, py - cy || 1);
+        g.globalAlpha = Math.min(1, (1 - s.z) * 1.4);
+        g.fillStyle = s.c;
+        for (let i = 0; i < len; i++) g.fillText(i === 0 ? "*" : s.ch, px - dx * i * 7, py - dy * i * 7);
+      }
+      g.globalAlpha = 1;
+      if (!jumped && k >= 0.5) {
+        jumped = true;
+        const html = document.documentElement, prev = html.style.scrollBehavior;
+        html.style.scrollBehavior = "auto";
+        target.scrollIntoView();
+        html.style.scrollBehavior = prev;
+        history.pushState(null, "", hash);
+        const fig = target.querySelector<HTMLElement>("pre[data-decode]");
+        if (fig) { seen.unobserve(fig); setTimeout(() => decode(fig), 350); }
+      }
+      if (k < 1) requestAnimationFrame(frame);
+      else { box.classList.remove("on"); busy = false; onScroll(); }
+    };
+    requestAnimationFrame(frame);
+  };
+
+  document.addEventListener("click", (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    const target = document.getElementById(a.hash.slice(1));
+    if (!target) return;
+    e.preventDefault();
+    go(target, a.hash);
+  });
+</script>
+
+<style>
+  .warp { position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: 0; transition: opacity 0.18s ease; display: grid; place-items: center; }
+  .warp.on { opacity: 1; pointer-events: auto; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cmd { position: relative; margin: 0; padding: 10px 16px; font-size: clamp(16px, 2.2vw, 26px); color: var(--ink); background: rgba(5, 6, 15, 0.7); border: 1px dashed var(--line); }
+  .pr { color: var(--sun); }
+</style>

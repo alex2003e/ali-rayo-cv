@@ -10,7 +10,7 @@ const Tag = tag;
 
 <Tag id={id} class="fig">
   <span class="sr">{text}</span>
-  <span class="fitbox" aria-hidden="true"><pre class="art" data-fit={cols} data-max="20">{lines.join("\n")}</pre></span>
+  <span class="fitbox" aria-hidden="true"><pre class="art" data-fit={cols} data-max="20" data-decode>{lines.join("\n")}</pre></span>
 </Tag>
 
 <style>

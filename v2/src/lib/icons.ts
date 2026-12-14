@@ -7,7 +7,7 @@ import * as si from "simple-icons";
 const require = createRequire(import.meta.url);
 const file = (pkgPath: string) => readFileSync(require.resolve(pkgPath), "utf8");
 
-type Source = { si: string } | { dev: string } | { aws: string };
+type Source = { si: string } | { dev: string; fill?: string } | { aws: string };
 
 const MAP: Record<string, Source> = {
   "NestJS": { si: "nestjs" },
@@ -46,7 +46,8 @@ const MAP: Record<string, Source> = {
   "SQL Server": { dev: "devicon/icons/microsoftsqlserver/microsoftsqlserver-original.svg" },
   "Prisma": { si: "prisma" },
   "TypeORM": { si: "typeorm" },
-  "gRPC": { dev: "devicon/icons/grpc/grpc-original.svg" },
+  // El "original" de devicon trae el texto roto; se usa el "plain" con el turquesa de la marca.
+  "gRPC": { dev: "devicon/icons/grpc/grpc-plain.svg", fill: "#00b5b2" },
   "GraphQL": { si: "graphql" },
   "NATS": { dev: "devicon/icons/nats/nats-original.svg" },
   "Odoo": { si: "odoo" },
@@ -80,10 +81,32 @@ const clean = (svg: string) =>
     .replace(/<title>[\s\S]*?<\/title>/g, "")
     .replace(/<svg\b([^>]*)>/, (_m, attrs: string) => `<svg${attrs.replace(/\s(width|height)="[^"]*"/g, "")} aria-hidden="true" focusable="false">`);
 
+// Los SVG de devicon y AWS usan ids genéricos ("a", "b") para sus degradados. Al insertar varios en la
+// misma página chocan, y si el primero está en un panel oculto el degradado no se pinta (ícono en blanco).
+// Se marcan con un token y cada uso recibe un prefijo único.
+const TOKEN = "__ICON__";
+const scopeIds = (svg: string) => {
+  const ids = [...svg.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  for (const id of ids) {
+    const esc = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    svg = svg
+      .replace(new RegExp(`(\\sid=")${esc}"`, "g"), `$1${TOKEN}${id}"`)
+      .replace(new RegExp(`url\\(#${esc}\\)`, "g"), `url(#${TOKEN}${id})`)
+      .replace(new RegExp(`(href=")#${esc}"`, "g"), `$1#${TOKEN}${id}"`);
+  }
+  return svg;
+};
+let uses = 0;
+
 const cache = new Map<string, string | null>();
 
 /** SVG listo para insertar, o null si la tecnología no tiene logo (se muestra como texto). */
 export function iconSvg(name: string): string | null {
+  const svg = baseSvg(name);
+  return svg && svg.replaceAll(TOKEN, `i${++uses}-`);
+}
+
+function baseSvg(name: string): string | null {
   if (cache.has(name)) return cache.get(name)!;
   const src = MAP[name];
   let svg: string | null = null;
@@ -95,8 +118,11 @@ export function iconSvg(name: string): string | null {
       const fill = dark ? "currentColor" : `#${icon.hex}`;
       svg = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="${fill}" d="${icon.path}"/></svg>`;
     }
-  } else if (src && "dev" in src) svg = clean(file(src.dev));
-  else if (src && "aws" in src) svg = clean(file(src.aws));
+  } else if (src && "dev" in src) {
+    svg = scopeIds(clean(file(src.dev)));
+    if (src.fill) svg = svg.replace("<svg", `<svg fill="${src.fill}"`);
+  }
+  else if (src && "aws" in src) svg = scopeIds(clean(file(src.aws)));
   cache.set(name, svg);
   return svg;
 }

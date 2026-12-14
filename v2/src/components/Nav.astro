@@ -3,6 +3,7 @@
   <nav aria-label="Secciones">
     <a href="#trayectoria">trayectoria</a><a href="#experiencia">experiencia</a><a href="#propios">propios</a><a href="#stack">stack</a><a href="#contacto">contacto</a>
   </nav>
+  <span class="prog" aria-hidden="true"></span>
 </header>
 
 <style>
@@ -12,5 +13,8 @@
   nav a { text-decoration: none; color: var(--mut); }
   nav a::before { content: "./"; color: var(--dim); }
   nav a:hover { color: var(--cyan); }
+  nav a[aria-current="true"] { color: var(--ink); }
+  nav a[aria-current="true"]::before { content: "> "; color: var(--sun); }
+  .prog { position: absolute; left: 0; bottom: -1px; height: 1px; width: 100%; background: var(--cyan); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); box-shadow: 0 0 8px var(--cyan); }
   @media (max-width: 600px) { nav a:nth-child(3), nav a:nth-child(4) { display: none; } }
 </style>

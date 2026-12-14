@@ -1,0 +1,81 @@
+---
+// Cada sección se abre desde el centro de la pantalla como un portal circular con borde de caracteres,
+// mientras la anterior se desvanece. La portada lleva su propio acercamiento a la galaxia (Hero.astro).
+---
+
+<canvas class="ring" aria-hidden="true"></canvas>
+
+<script>
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const secs = ["trayectoria", "experiencia", "propios", "stack", "contacto"]
+    .map((id) => document.getElementById(id))
+    .filter(Boolean) as HTMLElement[];
+  const prevOf = (el: HTMLElement) => (el.id === "trayectoria" ? document.querySelector<HTMLElement>(".hero")! : secs[secs.indexOf(el) - 1]);
+  const cv = document.querySelector<HTMLCanvasElement>("canvas.ring")!;
+  const g = cv.getContext("2d")!;
+  const CH = "*+=-:.";
+  let W = 0, H = 0;
+
+  // Posición en el documento sin contar transformaciones.
+  const docTop = (el: HTMLElement) => { let y = 0, n: HTMLElement | null = el; while (n) { y += n.offsetTop; n = n.offsetParent as HTMLElement | null; } return y; };
+  (window as any).__docTop = docTop;
+
+  const size = () => {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+
+  const ease = (k: number) => k * k * (3 - 2 * k);
+  let tops: number[] = [];
+  const measure = () => {
+    for (const s of secs) s.style.transform = "";
+    tops = secs.map(docTop);
+  };
+
+  const frame = (t: number) => {
+    g.clearRect(0, 0, W, H);
+    const full = Math.hypot(W, H) / 2 + 20;
+    secs.forEach((s, i) => {
+      const top = tops[i] - scrollY; // dónde estaría la sección sin el efecto
+      const k = Math.min(1, Math.max(0, 1 - top / H)); // 0 cuando asoma abajo, 1 cuando llega arriba
+      const prev = prevOf(s);
+      if (k <= 0 || k >= 1) {
+        s.style.transform = ""; s.style.clipPath = ""; s.style.zIndex = "";
+        if (k >= 1 && prev) prev.style.opacity = "";
+        if (k <= 0 && prev && prev.style.opacity) prev.style.opacity = "";
+        return;
+      }
+      const r = ease(k) * full;
+      // La sección se queda en pantalla mientras se abre, centrada en el portal.
+      s.style.transform = `translateY(${-top}px)`;
+      s.style.zIndex = "2";
+      s.style.clipPath = `circle(${r.toFixed(1)}px at 50% ${(H / 2).toFixed(1)}px)`;
+      if (prev) prev.style.opacity = String(Math.max(0, 1 - k * 2.8).toFixed(3));
+      // Anillo de caracteres en el borde.
+      const n = Math.max(24, Math.round((2 * Math.PI * r) / 16));
+      g.font = "13px ui-monospace, monospace";
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.globalAlpha = Math.min(1, (1 - k) * 2.2);
+      for (let j = 0; j < n; j++) {
+        const a = (j / n) * Math.PI * 2 + t / 1400;
+        const jitter = Math.sin(j * 12.9898 + t / 220) * 4;
+        g.fillStyle = j % 11 === 0 ? "#ff4fd8" : j % 7 === 0 ? "#ffcf3f" : j % 2 ? "#59e3ff" : "#c8d0ff";
+        g.fillText(CH[(j + ((t / 90) | 0)) % CH.length], W / 2 + Math.cos(a) * (r + jitter), H / 2 + Math.sin(a) * (r + jitter));
+      }
+      g.globalAlpha = 1;
+    });
+    requestAnimationFrame(frame);
+  };
+
+  if (!reduce) {
+    size(); measure();
+    addEventListener("resize", () => { size(); measure(); });
+    new ResizeObserver(measure).observe(document.body);
+    requestAnimationFrame(frame);
+  }
+</script>
+
+<style>
+  .ring { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 15; pointer-events: none; }
+</style>

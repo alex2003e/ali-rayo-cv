@@ -5,6 +5,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const nameCols = Math.max(...fig.name.map((l) => l.length));
 ---
 
+<div class="hero-track">
 <section class="hero" id="top" aria-label="Presentación">
   <canvas id="galaxy" aria-hidden="true"></canvas>
   <div class="wrap inner">
@@ -39,7 +40,9 @@ const nameCols = Math.max(...fig.name.map((l) => l.length));
     </aside>
     </div>
   </div>
+  <p class="hint cmt" aria-hidden="true">scroll para entrar ↓</p>
 </section>
+</div>
 
 <script>
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -62,26 +65,39 @@ const nameCols = Math.max(...fig.name.map((l) => l.length));
       return { r, arm: Math.floor(Math.random() * 3), off: (Math.random() - 0.5) * 0.6, ch: CH[Math.floor((1 - r) * CH.length * Math.random())] || ".", c: Math.random() < 0.06 ? COL[3] : Math.random() < 0.08 ? COL[4] : COL[Math.floor(Math.random() * 3)], s: 9 + Math.random() * 5 };
     });
   };
+  // Acercamiento con el scroll: mientras la portada está fijada, la cámara entra al núcleo de la galaxia.
+  const track = document.querySelector<HTMLElement>(".hero-track")!;
+  const hero = document.querySelector<HTMLElement>(".hero")!;
+  const zoomP = () => {
+    const span = track.offsetHeight - innerHeight;
+    return reduce || span <= 0 || innerWidth <= 900 ? 0 : Math.min(1, Math.max(0, scrollY / span));
+  };
+  const ease = (k: number) => k * k * (3 - 2 * k);
   const draw = (t: number) => {
     g.clearRect(0, 0, W, H);
+    const zp = zoomP();
+    hero.style.setProperty("--zp", zp.toFixed(3));
     const pr = core.getBoundingClientRect(), cr = cv.getBoundingClientRect(), br = panel.getBoundingClientRect();
-    const cx = pr.left - cr.left + pr.width / 2, cy = pr.top - cr.top + pr.height / 2;
-    const R = Math.max(pr.width, 300) * 0.95;
+    const e = ease(zp), z = 1 + Math.pow(zp, 2.2) * 14;
+    const cx = (pr.left - cr.left + pr.width / 2) * (1 - e) + (W / 2) * e;
+    const cy = (pr.top - cr.top + pr.height / 2) * (1 - e) + (H / 2) * e;
+    const R = Math.max(pr.width, 300) * 0.95 * z;
     // Hueco del panel (con margen) para que el texto se lea limpio.
     const bx0 = br.left - cr.left - 10, bx1 = br.right - cr.left + 10, by0 = br.top - cr.top - 10, by1 = br.bottom - cr.top + 10;
     const rot = reduce ? 0 : t / 30000;
     for (const p of pts) {
       const a = p.arm * 2.094 + p.r * 4.6 + p.off + rot * (1.5 - p.r);
       const x = cx + Math.cos(a) * p.r * R * 1.25, y = cy + Math.sin(a) * p.r * R * 0.5;
-      if (x > bx0 && x < bx1 && y > by0 && y < by1) continue;
+      if (zp < 0.25 && x > bx0 && x < bx1 && y > by0 && y < by1) continue;
+      if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue;
       g.globalAlpha = 0.25 + (1 - Math.min(1, p.r)) * 0.6;
       g.fillStyle = p.c;
-      g.font = `${p.s}px ui-monospace, monospace`;
+      g.font = `${Math.round(p.s * Math.pow(z, 0.55))}px ui-monospace, monospace`;
       g.fillText(p.ch, x, y);
     }
     // Núcleo brillante.
     const glow = g.createRadialGradient(cx, cy, 0, cx, cy, R * 0.32);
-    glow.addColorStop(0, "rgba(200, 225, 255, 0.35)");
+    glow.addColorStop(0, `rgba(200, 225, 255, ${0.35 + 0.4 * e})`);
     glow.addColorStop(0.35, "rgba(89, 227, 255, 0.10)");
     glow.addColorStop(1, "rgba(89, 227, 255, 0)");
     g.globalAlpha = 1;
@@ -95,7 +111,12 @@ const nameCols = Math.max(...fig.name.map((l) => l.length));
 </script>
 
 <style>
-  .hero { position: relative; min-height: 100svh; display: flex; align-items: center; overflow: hidden; }
+  .hero-track { height: 240vh; }
+  .hero { --zp: 0; position: sticky; top: 0; height: 100svh; min-height: 560px; display: flex; align-items: center; overflow: hidden; }
+  .left { opacity: calc(1 - var(--zp) * 2.6); transform: translateX(calc(var(--zp) * -8vw)) scale(calc(1 - var(--zp) * 0.15)); transform-origin: 0 50%; }
+  .status { opacity: calc(1 - var(--zp) * 3); transform: translateY(calc(var(--zp) * 14vh)); }
+  .hint { position: absolute; left: 50%; bottom: 22px; margin: 0; translate: -50% 0; font-size: 12px; opacity: calc(1 - var(--zp) * 6); }
+  @media (prefers-reduced-motion: reduce) { .hero-track { height: auto; } .hero { position: relative; height: auto; min-height: 100svh; } .hint { display: none; } }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .inner { position: relative; width: 100%; padding-block: 110px 70px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px clamp(24px, 4vw, 64px); align-items: center; }
   .left { display: grid; gap: 18px; }
@@ -116,5 +137,5 @@ const nameCols = Math.max(...fig.name.map((l) => l.length));
   dt::after { content: ":"; }
   dd { margin: 0; color: var(--ink); }
   .ok { color: var(--sun); }
-  @media (max-width: 900px) { .inner { grid-template-columns: 1fr; } .right { justify-items: start; } .core { height: 160px; } }
+  @media (max-width: 900px) { .inner { grid-template-columns: 1fr; } .right { justify-items: start; } .core { height: 160px; } .hero { height: auto; min-height: 100svh; } .hero-track { height: auto; } .hint { display: none; } }
 </style>

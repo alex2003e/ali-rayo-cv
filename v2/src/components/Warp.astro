@@ -100,7 +100,8 @@
         jumped = true;
         const html = document.documentElement, prev = html.style.scrollBehavior;
         html.style.scrollBehavior = "auto";
-        target.scrollIntoView();
+        const dt = (window as any).__docTop as ((el: HTMLElement) => number) | undefined;
+        if (dt) scrollTo(0, target.id === "top" ? 0 : dt(target)); else target.scrollIntoView();
         html.style.scrollBehavior = prev;
         history.pushState(null, "", hash);
         const fig = target.querySelector<HTMLElement>("pre[data-decode]");

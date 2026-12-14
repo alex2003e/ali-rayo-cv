@@ -1,16 +1,18 @@
 ---
 import { contact } from "../data/site";
+import Fig from "./Fig.astro";
 ---
 
 <footer id="contacto" aria-labelledby="t-con">
   <div class="wrap">
-    <h2 id="t-con">¿Construimos algo juntos?</h2>
+    <div class="ttl"><Fig word="contact" text="Hablemos" id="t-con" /></div>
+    <p class="cmt">// ¿construimos algo juntos?</p>
     <a class="mail" href={`mailto:${contact.email}`}>{contact.email.split("@")[0]}@<wbr />{contact.email.split("@")[1]}</a>
     <div class="links">
-      <button class="btn" id="copy" type="button" data-email={contact.email}>Copiar correo</button>
-      <a class="btn" href={contact.github}>GitHub</a>
-      <a class="btn" href={contact.linkedin}>LinkedIn</a>
-      <a class="btn" href="/">Versión clásica del sitio</a>
+      <button class="btn" id="copy" type="button" data-email={contact.email}>copiar correo</button>
+      <a class="btn" href={contact.github}>github</a>
+      <a class="btn" href={contact.linkedin}>linkedin</a>
+      <a class="btn" href="/">versión clásica</a>
     </div>
     <small>{contact.city} · {contact.phone}</small>
   </div>
@@ -21,20 +23,22 @@ import { contact } from "../data/site";
   btn.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(btn.dataset.email!);
-      btn.textContent = "Correo copiado";
+      btn.textContent = "correo copiado";
     } catch {
-      btn.textContent = "Cópialo de arriba";
+      btn.textContent = "cópialo de arriba";
     }
-    setTimeout(() => (btn.textContent = "Copiar correo"), 2200);
+    setTimeout(() => (btn.textContent = "copiar correo"), 2200);
   });
 </script>
 
 <style>
-  footer { color: #fff; position: relative; overflow: hidden; background: radial-gradient(70% 90% at 50% 110%, rgba(61, 90, 254, 0.55), transparent 70%); border-top: 1px solid var(--glass-b); }
-  .wrap { padding-block: clamp(80px, 12vw, 180px) 40px; display: grid; gap: 28px; }
-  h2 { color: var(--cyan); font-size: clamp(22px, 2.4vw, 32px); font-stretch: 110%; }
-  .mail { text-shadow: 0 0 40px rgba(89, 227, 255, 0.35); font-size: clamp(30px, 5.8vw, 100px); font-weight: 800; font-stretch: 122%; letter-spacing: -0.045em; line-height: 0.95; overflow-wrap: anywhere; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 3px no-repeat; transition: background-size 0.5s; }
-  .mail:hover { background-size: 100% 3px; }
-  .links { display: flex; flex-wrap: wrap; gap: 12px; }
-  small { font-size: 14px; color: var(--mut); margin-top: 40px; }
+  footer { border-top: 1px dashed var(--line); background: rgba(5, 6, 15, 0.6); }
+  .wrap { padding-block: clamp(72px, 10vw, 140px) 40px; display: grid; gap: 22px; }
+  .ttl { width: min(520px, 100%); color: var(--cyan); }
+  .wrap > p { margin: 0; }
+  .mail { font-size: clamp(20px, 4vw, 54px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; overflow-wrap: anywhere; text-decoration: none; color: var(--sun); text-shadow: 0 0 24px rgba(255, 207, 63, 0.4); }
+  .mail::before { content: "> "; color: var(--dim); }
+  .mail:hover { text-decoration: underline; text-underline-offset: 6px; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; }
+  small { font-size: 12px; color: var(--mut); margin-top: 30px; }
 </style>

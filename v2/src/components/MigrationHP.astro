@@ -1,103 +1,80 @@
 ---
 import Tech from "./Tech.astro";
+import Diagram from "./Diagram.astro";
+import type { Flow } from "../data/site";
+const flow: Flow = {
+  nodes: [
+    { id: "zc", label: "Zoho CRM", col: 0, row: 0 },
+    { id: "zd", label: "Zoho Desk", col: 0, row: 1 },
+    { id: "sr", label: "Sunrun", col: 0, row: 2 },
+    { id: "pm", label: "Palmetto", col: 0, row: 3 },
+    { id: "lb", label: "AWS Lambda\n(Python)", col: 1, row: 1 },
+    { id: "n8", label: "Bots n8n", col: 1, row: 2 },
+    { id: "od", label: "Odoo: ventas,\nnotas, comentarios", col: 2, row: 1, accent: true },
+    { id: "s3", label: "Amazon S3\nadjuntos", col: 2, row: 2, accent: true },
+  ],
+  edges: [["zc", "lb"], ["zd", "lb"], ["sr", "n8"], ["pm", "n8"], ["lb", "od"], ["n8", "od"], ["lb", "s3"], ["n8", "s3"]],
+};
 ---
 
-<div class="mig">
+<div class="mig box">
   <div class="txt">
-    <span class="tag">El reto más grande</span>
+    <span class="tag">// el reto más grande</span>
     <h3>Migración a Odoo: cuatro sistemas, una plataforma</h3>
     <p>
       Las ventas vivían repartidas entre Zoho CRM, Zoho Desk, Sunrun y Palmetto. Construí la migración con Lambdas en Python
       y bots en n8n: cada venta llegó con sus notas y comentarios, y los adjuntos quedaron en S3, abiertos desde Odoo con URLs
       prefirmadas para no cargar su base de datos.
     </p>
-    <button class="btn" type="button" data-play>Repetir la migración</button>
-  </div>
-  <div class="flow" data-flow>
-    <div class="packets" data-packets aria-hidden="true"></div>
-    <div class="col">
-      <h4>Origen</h4>
-      <div class="node"><Tech name="Zoho" /><small>CRM y Desk</small></div>
-      <div class="node"><span class="plain">Sunrun</span></div>
-      <div class="node"><span class="plain">Palmetto</span></div>
-    </div>
-    <div class="col">
-      <h4>Transporte</h4>
-      <div class="node"><Tech name="AWS Lambda" /><small>Python</small></div>
-      <div class="node"><Tech name="n8n" /><small>bots de orquestación</small></div>
-    </div>
-    <div class="col">
-      <h4>Destino</h4>
-      <div class="node hot"><Tech name="Odoo" /><small>ventas, notas, comentarios</small></div>
-      <div class="node"><Tech name="Amazon S3" /><small>adjuntos</small></div>
-    </div>
+    <div class="tech"><Tech name="Zoho" /><Tech name="AWS Lambda" /><Tech name="Python" /><Tech name="n8n" /><Tech name="Odoo" /><Tech name="Amazon S3" /></div>
     <div class="count" aria-live="polite">
       <div><b data-c="r">0</b><span>registros de ventas</span></div>
       <div><b data-c="g">0 GB</b><span>de adjuntos</span></div>
     </div>
+    <div class="prog" aria-hidden="true"><span data-c="bar">[                              ]</span> <span data-c="pct">0%</span></div>
+    <button class="btn" type="button" data-play>repetir migración</button>
   </div>
+  <Diagram flow={flow} label="Zoho CRM, Zoho Desk, Sunrun y Palmetto pasan por AWS Lambda en Python y bots de n8n hacia Odoo y Amazon S3." max={13} />
 </div>
 
 <script>
   for (const root of document.querySelectorAll<HTMLElement>(".mig")) {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const flow = root.querySelector<HTMLElement>("[data-flow]")!;
-    const packets = root.querySelector<HTMLElement>("[data-packets]")!;
-    const cR = root.querySelector<HTMLElement>('[data-c="r"]')!;
-    const cG = root.querySelector<HTMLElement>('[data-c="g"]')!;
+    const q = (k: string) => root.querySelector<HTMLElement>(`[data-c="${k}"]`)!;
     const fmt = (n: number) => Math.round(n).toLocaleString("es-CO");
     let running = false;
     const play = () => {
       if (running) return;
       running = true;
-      const T = reduce ? 1 : 4200, t0 = performance.now(), W = flow.clientWidth, H = flow.clientHeight;
-      const timer = reduce ? 0 : window.setInterval(() => {
-        const p = document.createElement("span");
-        p.className = "pk";
-        p.style.top = `${40 + Math.random() * (H - 140)}px`;
-        p.style.left = "10%";
-        packets.appendChild(p);
-        p.animate([{ transform: "translateX(0)", opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: `translateX(${W * 0.7}px)`, opacity: 0 }], { duration: 1500, easing: "cubic-bezier(.4,0,.2,1)" }).onfinish = () => p.remove();
-      }, 80);
+      const T = reduce ? 1 : 4200, t0 = performance.now();
       const tick = (now: number) => {
         const k = Math.min(1, (now - t0) / T), e = 1 - Math.pow(1 - k, 3);
-        cR.textContent = fmt(100000 * e) + (k === 1 ? "+" : "");
-        cG.textContent = fmt(200 * e) + (k === 1 ? "+ GB" : " GB");
+        q("r").textContent = fmt(100000 * e) + (k === 1 ? "+" : "");
+        q("g").textContent = fmt(200 * e) + (k === 1 ? "+ GB" : " GB");
+        const n = Math.round(e * 30);
+        q("bar").textContent = `[${"#".repeat(n)}${" ".repeat(30 - n)}]`;
+        q("pct").textContent = `${Math.round(e * 100)}%`;
         if (k < 1) requestAnimationFrame(tick);
-        else { clearInterval(timer); running = false; }
+        else running = false;
       };
       requestAnimationFrame(tick);
     };
     root.querySelector("[data-play]")!.addEventListener("click", play);
-    const io = new IntersectionObserver((en) => { if (en[0].isIntersecting) { io.disconnect(); play(); } }, { threshold: 0.5 });
-    io.observe(flow);
+    const io = new IntersectionObserver((en) => { if (en[0].isIntersecting) { io.disconnect(); play(); } }, { threshold: 0.4 });
+    io.observe(root);
     root.closest(".company")?.addEventListener("panel:show", () => setTimeout(play, 300));
   }
 </script>
 
 <style>
-  .mig { background: linear-gradient(150deg, rgba(61, 90, 254, 0.28), rgba(10, 13, 40, 0.75)); border: 1px solid var(--glass-b); color: #fff; border-radius: 32px; padding: clamp(24px, 4vw, 56px); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
-  .tag { display: inline-block; margin-bottom: 12px; color: var(--sun); font-weight: 600; font-size: 14px; }
-  h3 { font-size: clamp(28px, 3.2vw, 46px); font-stretch: 118%; letter-spacing: -0.03em; margin-bottom: 16px; }
-  .txt p { margin: 0 0 22px; color: #d6dbf5; max-width: 46ch; }
-  .flow { background: rgba(5, 6, 15, 0.6); border: 1px solid var(--glass-b); border-radius: 24px; padding: clamp(16px, 2.2vw, 28px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: center; position: relative; overflow: hidden; }
-  .col { display: grid; gap: 10px; position: relative; }
-  h4 { margin: 0; font-size: 13px; font-weight: 600; color: var(--mut-d); }
-  .node { border: 1px solid #2c376e; border-radius: 16px; padding: 10px 12px; background: #0d1230; display: grid; gap: 4px; }
-  .node :global(.tech) { color: #fff; font-weight: 700; }
-  .node :global(.tech.chip) { background: transparent; box-shadow: none; padding: 0; }
-  .node :global(.tech.chip .ico) { background: #fff; }
-  .plain { font-weight: 700; padding: 4px 0; }
-  .node small { color: var(--mut-d); font-size: 13px; }
-  .node.hot { background: var(--sun); border-color: var(--sun); }
-  .node.hot :global(.tech) { color: #05060f; }
-  .node.hot small { color: #3a2a00; }
-  .packets { position: absolute; inset: 0; pointer-events: none; }
-  .packets :global(.pk) { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 12px var(--sun); }
-  .count { grid-column: 1 / -1; display: flex; gap: 32px; flex-wrap: wrap; border-top: 1px solid #2c376e; padding-top: 16px; font-variant-numeric: tabular-nums; }
-  .count b { font-size: clamp(30px, 3.4vw, 48px); font-weight: 800; font-stretch: 120%; letter-spacing: -0.03em; display: block; line-height: 1; }
-  .count span { font-size: 13px; color: var(--mut-d); }
-  .btn { color: #fff; }
-  @media (max-width: 960px) { .mig { grid-template-columns: 1fr; } }
-  @media (max-width: 560px) { .flow { grid-template-columns: 1fr; } }
+  .mig { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: clamp(24px, 3vw, 44px); align-items: center; border-color: var(--cyan); border-style: solid; box-shadow: 0 0 60px -30px rgba(89, 227, 255, 0.7); }
+  .tag { color: var(--sun); font-size: 13px; }
+  h3 { font-size: clamp(22px, 2.4vw, 32px); margin: 8px 0 14px; line-height: 1.15; }
+  .txt p { margin: 0 0 16px; color: #cdd3f5; font-size: 14px; }
+  .tech { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+  .count { display: flex; gap: 28px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+  .count b { font-size: clamp(26px, 2.8vw, 40px); font-weight: 800; display: block; line-height: 1; color: var(--sun); text-shadow: 0 0 18px rgba(255, 207, 63, 0.45); }
+  .count span { font-size: 12px; color: var(--mut); }
+  .prog { margin: 14px 0 18px; color: var(--cyan); white-space: pre; font-size: 13px; overflow: hidden; }
+  @media (max-width: 1060px) { .mig { grid-template-columns: 1fr; } }
 </style>

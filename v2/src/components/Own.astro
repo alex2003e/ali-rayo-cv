@@ -1,18 +1,20 @@
 ---
 import { ownProjects } from "../data/site";
 import Tech from "./Tech.astro";
+import Fig from "./Fig.astro";
 ---
 
 <section id="propios" class="band own" aria-labelledby="t-prop">
   <div class="wrap">
-    <h2 id="t-prop" class="reveal">Lo que construyo <span class="grad">por mi cuenta</span></h2>
+    <div class="ttl reveal"><Fig word="Propios" text="Proyectos propios" id="t-prop" /></div>
+    <p class="cmt sub reveal">// lo que construyo por mi cuenta para practicar arquitectura, IA y tecnologías nuevas</p>
     <ul>
       {
         ownProjects.map((p) => (
           <li class="reveal">
             <h3>{p.href ? <a href={p.href}>{p.name}</a> : p.name}</h3>
             <div class="body"><p>{p.text}</p>{p.tech.length > 0 && <div class="tech">{p.tech.map((t) => <Tech name={t} />)}</div>}</div>
-            <span>{p.status}</span>
+            <span>[{p.status.toLowerCase()}]</span>
           </li>
         ))
       }
@@ -21,14 +23,16 @@ import Tech from "./Tech.astro";
 </section>
 
 <style>
-  ul { list-style: none; margin: clamp(36px, 5vw, 64px) 0 0; padding: 0; border-top: 1px solid var(--glass-b); }
-  li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) minmax(0, 2fr); gap: 12px 32px; padding: 28px 0; border-bottom: 1px solid var(--glass-b); align-items: baseline; transition: padding 0.35s, background 0.35s; border-radius: 0; }
-  li:hover { padding-inline: 18px; background: var(--glass); border-radius: 18px; }
-  h3 { font-size: clamp(24px, 2.6vw, 36px); font-stretch: 115%; letter-spacing: -0.02em; }
-  h3 a { text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .ttl { width: min(380px, 100%); }
+  .sub { margin: 14px 0 0; }
+  ul { list-style: none; margin: clamp(28px, 4vw, 48px) 0 0; padding: 0; border-top: 1px dashed var(--line); }
+  li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) minmax(0, 2fr); gap: 12px 32px; padding: 24px 0; border-bottom: 1px dashed var(--line); align-items: baseline; transition: padding 0.25s, background 0.25s; }
+  li:hover { padding-inline: 14px; background: rgba(89, 227, 255, 0.05); }
+  h3 { font-size: clamp(17px, 1.6vw, 21px); }
+  h3::before { content: "> "; color: var(--cyan); }
   .body { display: grid; gap: 12px; }
-  p { margin: 0; color: var(--mut); }
+  p { margin: 0; color: var(--mut); font-size: 14px; }
   .tech { display: flex; flex-wrap: wrap; gap: 6px; }
-  span { font-size: 14px; font-weight: 600; text-align: right; color: var(--cyan); }
+  span { font-size: 12px; text-align: right; color: var(--sun); }
   @media (max-width: 760px) { li { grid-template-columns: 1fr; } span { text-align: left; } }
 </style>

@@ -4,36 +4,34 @@
   const c = document.getElementById("stars") as HTMLCanvasElement;
   const ctx = c.getContext("2d")!;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  type S = { x: number; y: number; z: number; tw: number };
-  let W = 0, H = 0, stars: S[] = [], scrollY = 0;
+  const CH = [".", ".", ".", "·", "+", "*"];
+  type S = { x: number; y: number; z: number; ch: string; tw: number };
+  let W = 0, H = 0, stars: S[] = [], sy = 0;
   const resize = () => {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     W = innerWidth; H = innerHeight;
     c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    stars = Array.from({ length: Math.round((W * H) / 2600) }, () => ({ x: Math.random() * W, y: Math.random() * H * 3, z: Math.random(), tw: Math.random() * 6.28 }));
+    stars = Array.from({ length: Math.round((W * H) / 5200) }, () => ({ x: Math.random() * W, y: Math.random() * H * 3, z: Math.random(), ch: CH[Math.floor(Math.random() * CH.length)], tw: Math.random() * 6.28 }));
   };
   const draw = (t: number) => {
     ctx.clearRect(0, 0, W, H);
+    ctx.textBaseline = "middle";
     for (const s of stars) {
-      const y = (((s.y - scrollY * (0.08 + s.z * 0.25)) % (H * 3)) + H * 3) % (H * 3);
+      const y = (((s.y - sy * (0.06 + s.z * 0.22)) % (H * 3)) + H * 3) % (H * 3);
       if (y > H) continue;
-      const a = 0.35 + s.z * 0.55 + (reduce ? 0 : Math.sin(t / 900 + s.tw) * 0.2);
-      ctx.fillStyle = s.z > 0.92 ? `rgba(89,227,255,${a})` : `rgba(230,235,255,${a})`;
-      const r = 0.4 + s.z * 1.1;
-      ctx.fillRect(s.x, y, r, r);
+      const a = 0.18 + s.z * 0.45 + (reduce ? 0 : Math.sin(t / 800 + s.tw) * 0.15);
+      ctx.fillStyle = s.z > 0.93 ? `rgba(89,227,255,${a})` : `rgba(200,208,255,${a})`;
+      ctx.font = `${9 + s.z * 6}px ui-monospace, monospace`;
+      ctx.fillText(s.ch, s.x, y);
     }
     if (!reduce) requestAnimationFrame(draw);
   };
   addEventListener("resize", resize);
-  addEventListener("scroll", () => { scrollY = window.scrollY; if (reduce) draw(0); }, { passive: true });
+  addEventListener("scroll", () => { sy = scrollY; if (reduce) draw(0); }, { passive: true });
   resize();
   requestAnimationFrame(draw);
 </script>
 
 <style>
-  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; background:
-    radial-gradient(60vw 40vw at 80% 10%, rgba(61, 90, 254, 0.22), transparent 60%),
-    radial-gradient(50vw 40vw at 10% 70%, rgba(255, 79, 216, 0.10), transparent 60%),
-    radial-gradient(40vw 30vw at 60% 100%, rgba(89, 227, 255, 0.10), transparent 60%),
-    var(--space); }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; background: radial-gradient(60vw 40vw at 80% 0%, rgba(61, 90, 254, 0.16), transparent 60%), radial-gradient(50vw 40vw at 0% 80%, rgba(255, 79, 216, 0.07), transparent 60%), var(--space); }
 </style>

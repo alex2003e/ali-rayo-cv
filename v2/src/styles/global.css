@@ -1,44 +1,49 @@
-/* VOICE: técnico y cinematográfico; frases cortas, cifras verificadas.
-   IDEA: un universo de datos. Cada registro es una estrella; cada empresa, un sistema con sus retos en órbita.
-   PICTURE: una galaxia espiral de miles de puntos que gira despacio detrás del nombre, y diagramas animados que muestran cómo viaja la información en cada reto.
-   COLOUR and TYPE: espacio #05060f, nebulosa azul #1a2a7a, cian estelar #59e3ff, magenta de nebulosa #ff4fd8 solo en brillos, sol #ffcf3f para resultados. Archivo expandido en titulares.
-   LAYOUT: un fondo estelar fijo que atraviesa toda la página; paneles de vidrio encima; experiencia por empresa en pestañas. */
+/* VOICE: técnico y directo, como una terminal bien diseñada; frases cortas y cifras verificadas.
+   IDEA: todo está hecho de caracteres. El retrato, el nombre, los diagramas y las cifras son arte ASCII, como un log que cobra vida.
+   PICTURE: el retrato de Ali dibujado con caracteres que se descifran al cargar, rodeado de una galaxia de puntos y asteriscos.
+   COLOUR and TYPE: espacio #05060f, tinta #e9ecff, cian #59e3ff para flujo, sol #ffcf3f para resultados, magenta #ff4fd8 solo en acentos. Martian Mono para todo.
+   LAYOUT: columnas de texto monoespaciado con cajas de guiones y signos +; el arte ASCII se escala para llenar su contenedor sin romperse. */
 :root {
   --space: #05060f;
-  --deep: #0b1030;
-  --glass: rgba(140, 160, 255, 0.07);
-  --glass-b: rgba(160, 180, 255, 0.16);
-  --ink: #eef1ff;
-  --mut: #9aa3d0;
+  --ink: #e9ecff;
+  --mut: #8e97c4;
+  --dim: #4b5384;
+  --line: #2a3266;
   --cyan: #59e3ff;
   --mag: #ff4fd8;
   --sun: #ffcf3f;
-  --blue: #3d5afe;
-  --font: "Archivo Variable", system-ui, sans-serif;
+  --font: "Martian Mono Variable", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   color-scheme: dark;
 }
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-padding-top: 80px; background: var(--space); }
-body { margin: 0; background: transparent; color: var(--ink); font: 17px/1.6 var(--font); overflow-x: clip; -webkit-font-smoothing: antialiased; }
-h1, h2, h3, h4 { margin: 0; font-weight: 800; line-height: 1.02; text-wrap: balance; }
-.display { font-stretch: 125%; letter-spacing: -0.035em; }
-h2 { font-size: clamp(38px, 5.6vw, 80px); font-stretch: 120%; letter-spacing: -0.035em; }
-.grad { background: linear-gradient(100deg, #fff 30%, var(--cyan) 70%, var(--mag)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+body { margin: 0; background: transparent; color: var(--ink); font: 15px/1.7 var(--font); font-variation-settings: "wdth" 87.5; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, h5 { margin: 0; font-weight: 700; line-height: 1.15; text-wrap: balance; }
 a { color: inherit; }
 .wrap { max-width: 1320px; margin: 0 auto; padding: 0 max(4vw, 18px); }
-.band { padding-block: clamp(80px, 11vw, 160px); position: relative; }
-.glass { background: var(--glass); border: 1px solid var(--glass-b); border-radius: 28px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.band { padding-block: clamp(72px, 10vw, 140px); position: relative; }
+.art { margin: 0; font: inherit; white-space: pre; line-height: 1.12; font-variation-settings: "wdth" 100; overflow: hidden; }
+.fitbox { display: block; width: 100%; }
+.cmt { color: var(--dim); }
+.box { position: relative; border: 1px dashed var(--line); padding: clamp(20px, 2.6vw, 32px); background: rgba(5, 6, 15, 0.72); }
+.box::before, .box::after { content: "+"; position: absolute; color: var(--mut); line-height: 1; font-size: 15px; }
+.box::before { top: -9px; left: -5px; }
+.box::after { bottom: -9px; right: -5px; }
 .btn {
-  display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 999px;
-  border: 1px solid var(--glass-b); background: var(--glass); color: var(--ink); font: 600 16px var(--font);
-  text-decoration: none; cursor: pointer; transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px;
+  border: 1px solid var(--line); background: rgba(5, 6, 15, 0.8); color: var(--ink); font: 600 14px var(--font);
+  text-decoration: none; cursor: pointer; transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
-.btn.solid { background: var(--sun); color: #05060f; border-color: var(--sun); box-shadow: 0 0 30px -6px rgba(255, 207, 63, 0.7); }
-.btn:hover { background: #fff; color: #05060f; }
+.btn::before { content: "["; color: var(--dim); } .btn::after { content: "]"; color: var(--dim); }
+.btn.solid { background: var(--sun); color: #05060f; border-color: var(--sun); }
+.btn.solid::before, .btn.solid::after { color: #05060f; }
+.btn:hover { border-color: var(--cyan); color: var(--cyan); background: rgba(89, 227, 255, 0.08); }
 :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
-.reveal { opacity: 0; transform: translateY(28px); filter: blur(6px); transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.1, 1), filter 0.9s; }
-.reveal.in { opacity: 1; transform: none; filter: none; }
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.1, 1); }
+.reveal.in { opacity: 1; transform: none; }
+.blink::after { content: "_"; animation: blink 1s steps(1) infinite; color: var(--cyan); }
+@keyframes blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .reveal { opacity: 1; transform: none; filter: none; }
+  .reveal { opacity: 1; transform: none; }
 }

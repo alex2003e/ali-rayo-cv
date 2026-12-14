@@ -1,11 +1,11 @@
 ---
 import Tech from "./Tech.astro";
-const tables = [...Array(20).fill("main"), ...Array(30).fill("master")];
+const W = 40;
 ---
 
-<div class="mv">
+<div class="mv box">
   <div class="txt">
-    <span class="tag">El reto más grande</span>
+    <span class="tag">// el reto más grande</span>
     <h3>Diez años de datos, de SQL Server a MongoDB</h3>
     <p>
       Construí el ETL en Python de punta a punta. Para armar cada lote había que cruzar 20 tablas principales y 30 tablas
@@ -15,52 +15,52 @@ const tables = [...Array(20).fill("main"), ...Array(30).fill("master")];
     <div class="tech"><Tech name="Python" /><Tech name="SQL Server" /><Tech name="MongoDB" /><Tech name="Docker" /></div>
   </div>
   <div class="chart" role="img" aria-label="Procesar 5 lotes: antes de 10 a 20 minutos, después menos de 1 minuto. Cada lote cruza 20 tablas principales y 30 maestras.">
-    <div class="metric">
-      <h4>Tiempo para procesar 5 lotes</h4>
-      <div class="bar before"><i style="--w:100%" /><em style="--a:50%" /><span>Antes · de 10 a 20 min</span></div>
-      <div class="bar after"><i style="--w:5%" /><span style="padding-left:calc(5% + 14px)">Después · menos de 1 min</span></div>
-    </div>
-    <div class="metric">
-      <h4>Tablas que cruza cada lote</h4>
-      <div class="grid">{tables.map((t, i) => <span class={t} style={`transition-delay:${(0.3 + i * 0.02).toFixed(2)}s`} />)}</div>
-      <p class="legend"><span class="k main" />20 principales <span class="k master" />30 maestras</p>
-    </div>
+    <pre class="art plot" aria-hidden="true"><span class="cmt"># tiempo para procesar 5 lotes</span>
+antes    |<span class="b0" data-w={W}></span><span class="b1" data-w={W}></span> 10–20 min
+después  |<span class="b2" data-w="2"></span> &lt;1 min
+
+<span class="cmt"># tablas que cruza cada lote</span>
+<span class="tbl"></span>
+<span class="cmt">   [#] 20 principales   [.] 30 maestras</span></pre>
   </div>
 </div>
+
 <script>
   for (const el of document.querySelectorAll<HTMLElement>(".mv .chart")) {
-    const io = new IntersectionObserver((en) => { if (en[0].isIntersecting) { el.classList.add("on"); io.disconnect(); } }, { threshold: 0.4 });
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const b0 = el.querySelector<HTMLElement>(".b0")!, b1 = el.querySelector<HTMLElement>(".b1")!, b2 = el.querySelector<HTMLElement>(".b2")!, tbl = el.querySelector<HTMLElement>(".tbl")!;
+    const cells = [...Array(20).fill("#"), ...Array(30).fill(".")];
+    const render = (k: number) => {
+      const half = 20;
+      b0.textContent = "█".replace("█", "#").repeat(Math.round(half * Math.min(1, k * 2)));
+      b1.textContent = "=".repeat(Math.round(half * Math.max(0, k * 2 - 1)));
+      b2.textContent = k > 0.2 ? "#" : "";
+      const n = Math.round(cells.length * k);
+      const shown = cells.map((c, i) => (i < n ? c : " "));
+      tbl.textContent = "   " + shown.slice(0, 25).join(" ") + "\n   " + shown.slice(25).join(" ");
+    };
+    const play = () => {
+      if (reduce) return render(1);
+      const t0 = performance.now();
+      const tick = (now: number) => { const k = Math.min(1, (now - t0) / 1800); render(k); if (k < 1) requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    };
+    render(0);
+    const io = new IntersectionObserver((en) => { if (en[0].isIntersecting) { io.disconnect(); play(); } }, { threshold: 0.4 });
     io.observe(el);
-    el.closest(".company")?.addEventListener("panel:show", () => { el.classList.remove("on"); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on"))); });
+    el.closest(".company")?.addEventListener("panel:show", () => setTimeout(play, 200));
   }
 </script>
 
 <style>
-  .mv { background: linear-gradient(150deg, rgba(255, 79, 216, 0.18), rgba(10, 13, 40, 0.75)); border: 1px solid var(--glass-b); border-radius: 32px; padding: clamp(24px, 4vw, 56px); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
-  .tag { display: inline-block; margin-bottom: 12px; color: var(--sun); font-weight: 600; font-size: 14px; }
-  h3 { font-size: clamp(28px, 3.2vw, 46px); font-stretch: 118%; letter-spacing: -0.03em; margin-bottom: 16px; }
-  .txt p { margin: 0 0 18px; color: #d5dbff; max-width: 46ch; }
-  .tech { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chart { display: grid; gap: 28px; }
-  h4 { margin: 0 0 10px; font-size: 15px; }
-  .bar { position: relative; height: 44px; margin-bottom: 8px; border-radius: 12px; background: rgba(160, 180, 255, 0.1); overflow: hidden; }
-  .bar i { position: absolute; inset: 0 auto 0 0; width: var(--w); min-width: 8px; border-radius: 12px; transform: scaleX(0); transform-origin: left; transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  .before i { background: rgba(160, 180, 255, 0.35); }
-  .before em { position: absolute; inset: 0 0 0 auto; width: var(--a); background: repeating-linear-gradient(45deg, transparent 0 6px, rgba(255, 255, 255, 0.55) 6px 12px); border-radius: 0 12px 12px 0; opacity: 0; transition: opacity 0.6s 1s; }
-  .on .before em { opacity: 1; }
-  .grid { display: grid; grid-template-columns: repeat(25, minmax(0, 1fr)); gap: 5px; }
-  .grid span { aspect-ratio: 1; border-radius: 4px; transform: scale(0); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  .on .grid span { transform: scale(1); }
-  .grid .main { background: var(--cyan); box-shadow: 0 0 8px rgba(89, 227, 255, 0.7); }
-  .grid .master { background: rgba(160, 180, 255, 0.3); }
-  .legend { margin: 12px 0 0; display: flex; gap: 8px 16px; align-items: center; flex-wrap: wrap; font-size: 14px; color: var(--mut); }
-  .k { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: -8px; }
-  .k.main { background: var(--cyan); }
-  .k.master { background: rgba(160, 180, 255, 0.3); }
-  .after i { background: linear-gradient(90deg, var(--cyan), var(--sun)); box-shadow: 0 0 16px var(--cyan); transition-delay: 0.25s; }
-  .on .bar i { transform: scaleX(1); }
-  .bar span { position: relative; z-index: 1; display: flex; align-items: center; height: 100%; padding-left: 14px; font-weight: 600; font-size: 15px; }
-  @media (max-width: 960px) { .mv { grid-template-columns: 1fr; } }
-  @media (max-width: 520px) { .grid { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
-  @media (prefers-reduced-motion: reduce) { .bar i, .grid span { transform: none; } .before em { opacity: 1; } }
+  .mv { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(24px, 3vw, 44px); align-items: center; border-color: var(--mag); border-style: solid; box-shadow: 0 0 60px -30px rgba(255, 79, 216, 0.6); }
+  .tag { color: var(--sun); font-size: 13px; }
+  h3 { font-size: clamp(22px, 2.4vw, 32px); margin: 8px 0 14px; line-height: 1.15; }
+  .txt p { margin: 0 0 16px; color: #cdd3f5; font-size: 14px; }
+  .tech { display: flex; flex-wrap: wrap; gap: 6px; }
+  .plot { font-size: clamp(11px, 1.05vw, 14px); line-height: 1.6; color: var(--ink); overflow-x: auto; }
+  .b0 { color: var(--mut); } .b1 { color: var(--dim); }
+  .b2 { color: var(--sun); text-shadow: 0 0 10px var(--sun); }
+  .tbl { color: var(--cyan); }
+  @media (max-width: 1060px) { .mv { grid-template-columns: 1fr; } }
 </style>

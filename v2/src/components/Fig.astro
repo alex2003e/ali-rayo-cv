@@ -1,0 +1,20 @@
+---
+// Título en arte ASCII (figlet) que se escala al ancho disponible, con el texto real para lectores de pantalla.
+import fig from "../data/figlet.json";
+interface Props { word: keyof typeof fig; text: string; id?: string; tag?: "h1" | "h2" }
+const { word, text, id, tag = "h2" } = Astro.props;
+const lines = fig[word] as string[];
+const cols = Math.max(...lines.map((l) => l.length));
+const Tag = tag;
+---
+
+<Tag id={id} class="fig">
+  <span class="sr">{text}</span>
+  <span class="fitbox" aria-hidden="true"><pre class="art" data-fit={cols} data-max="20">{lines.join("\n")}</pre></span>
+</Tag>
+
+<style>
+  .fig { color: var(--ink); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .fitbox { display: block; }
+</style>

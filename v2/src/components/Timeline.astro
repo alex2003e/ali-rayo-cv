@@ -1,22 +1,25 @@
 ---
 import { stages } from "../data/site";
 import Tech from "./Tech.astro";
+import Fig from "./Fig.astro";
+import figlet from "figlet";
+const yearArt = (y: string) => figlet.textSync(y, { font: "Standard" }).split("\n").map((l) => l.replace(/\s+$/, "")).filter((l, i, a) => l.trim() || i < a.length - 1);
 ---
 
 <section id="trayectoria" class="tl" aria-labelledby="t-tl">
   <div class="pin">
-    <div class="head wrap"><h2 id="t-tl">Trayec<span class="grad">toria</span></h2><p>Del SENA a la nube y a los agentes de IA.</p></div>
+    <div class="head wrap"><div class="ttl"><Fig word="Trayectoria" text="Trayectoria" id="t-tl" /></div><p class="cmt">// del SENA a la nube y a los agentes de IA</p></div>
     <div class="track" id="track">
       {
         stages.map((s, i) => (
           <article class:list={["stage", { hl: s.hl }]}>
-            <span class:list={["yr", { word: isNaN(Number(s.year)) }]}>{s.year}</span>
+            <pre class:list={["art", "yr", { word: isNaN(Number(s.year)) }]} aria-label={s.year}>{yearArt(s.year).join("\n")}</pre>
             <h3>{s.title}</h3>
             <p class="place">{s.place}</p>
             {s.text && <p>{s.text}</p>}
             {s.items && <ul>{s.items.map((it) => <li>{it}</li>)}</ul>}
             {s.tech && <div class="tech">{s.tech.map((t) => <Tech name={t} />)}</div>}
-            <span class="n">{String(i + 1).padStart(2, "0")} / {String(stages.length).padStart(2, "0")}</span>
+            <span class="n">[{String(i + 1).padStart(2, "0")}/{String(stages.length).padStart(2, "0")}]</span>
           </article>
         ))
       }
@@ -42,7 +45,7 @@ import Tech from "./Tech.astro";
     const dist = Number(sec.dataset.dist || 0);
     const k = Math.min(1, Math.max(0, -r.top / dist));
     track.style.transform = `translate3d(${-k * dist}px,0,0)`;
-    bar.style.transform = `scaleX(${k})`;
+    bar.style.clipPath = `inset(0 ${(1 - k) * 100}% 0 0)`;
   };
   addEventListener("resize", () => { size(); onScroll(); });
   addEventListener("scroll", onScroll, { passive: true });
@@ -51,32 +54,35 @@ import Tech from "./Tech.astro";
 
 <style>
   .tl { position: relative; }
-  .pin { position: sticky; top: 0; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 40px; overflow: hidden; padding-block: 90px 50px; }
-  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; width: 100%; }
-  .head p { margin: 0; color: var(--mut); }
-  .track { display: flex; gap: 24px; padding-inline: max(4vw, 18px); will-change: transform; position: relative; }
-  .track::before { content: ""; position: absolute; left: 0; right: 0; top: 58px; height: 1px; background: linear-gradient(90deg, transparent, var(--glass-b) 10%, var(--glass-b) 90%, transparent); }
-  .stage { flex: none; width: min(420px, 80vw); min-height: 440px; border-radius: 28px; padding: 30px; background: rgba(20, 26, 70, 0.55); border: 1px solid var(--glass-b); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; flex-direction: column; gap: 10px; position: relative; transition: transform 0.4s, box-shadow 0.4s; }
-  .stage:hover { transform: translateY(-6px); box-shadow: 0 30px 70px -30px rgba(89, 227, 255, 0.5); }
-  .stage.hl { background: linear-gradient(160deg, rgba(61, 90, 254, 0.75), rgba(255, 79, 216, 0.35)); }
-  .yr { font-size: clamp(64px, 7vw, 104px); font-weight: 800; font-stretch: 125%; letter-spacing: -0.04em; line-height: 0.9; color: var(--sun); margin-bottom: auto; text-shadow: 0 0 30px rgba(255, 207, 63, 0.45); }
-  .yr.word { font-size: clamp(48px, 5vw, 72px); color: var(--cyan); text-shadow: 0 0 30px rgba(89, 227, 255, 0.45); }
-  .stage.hl .yr { color: #fff; }
-  h3 { font-size: 26px; font-stretch: 112%; letter-spacing: -0.015em; line-height: 1.1; }
-  .place { color: var(--mut); margin: 0; font-weight: 600; }
-  .stage.hl .place { color: #e7e9ff; }
-  .stage p { margin: 0; }
-  ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+  .pin { position: sticky; top: 0; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 32px; overflow: hidden; padding-block: 90px 40px; }
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; width: 100%; }
+  .ttl { width: min(560px, 100%); }
+  .head p { margin: 0; }
+  .track { display: flex; gap: 22px; padding-inline: max(4vw, 18px); will-change: transform; }
+  .stage { flex: none; width: min(400px, 82vw); min-height: 440px; padding: 26px; border: 1px dashed var(--line); background: rgba(5, 6, 15, 0.78); display: flex; flex-direction: column; gap: 10px; position: relative; transition: border-color 0.3s; }
+  .stage::before, .stage::after { content: "+"; position: absolute; color: var(--mut); line-height: 1; }
+  .stage::before { top: -8px; left: -5px; } .stage::after { bottom: -8px; right: -5px; }
+  .stage:hover { border-color: var(--cyan); }
+  .stage.hl { border-style: solid; border-color: var(--sun); box-shadow: 0 0 40px -18px rgba(255, 207, 63, 0.7); }
+  .yr { color: var(--sun); font-size: 13px; margin-bottom: auto; text-shadow: 0 0 14px rgba(255, 207, 63, 0.4); }
+  .yr.word { color: var(--cyan); font-size: 10px; text-shadow: 0 0 14px rgba(89, 227, 255, 0.4); }
+  h3 { font-size: 19px; line-height: 1.25; }
+  .place { color: var(--mut); margin: 0; }
+  .place::before { content: "@ "; color: var(--dim); }
+  .stage p { margin: 0; font-size: 14px; }
+  ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 14px; }
+  li::before { content: "> "; color: var(--cyan); }
   .tech { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-  .n { position: absolute; top: 28px; right: 28px; font-size: 13px; color: var(--mut); font-variant-numeric: tabular-nums; }
-  .bar { margin-inline: max(4vw, 18px); height: 2px; background: rgba(160, 180, 255, 0.15); border-radius: 2px; }
-  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--cyan), var(--mag), var(--sun)); transform: scaleX(0); transform-origin: left; box-shadow: 0 0 12px var(--cyan); }
+  .n { position: absolute; top: 22px; right: 22px; font-size: 12px; color: var(--dim); }
+  .bar { margin-inline: max(4vw, 18px); font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; height: 1.4em; position: relative; }
+  .bar::before { content: "[--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------]"; }
+  .bar i { position: absolute; inset: 0 auto 0 0; width: 100%; overflow: hidden; color: var(--cyan); transform-origin: left; }
+  .bar i::before { content: "[################################################################################################################################################################################]"; }
   @media (max-width: 820px) {
     .pin { position: static; min-height: 0; }
     .track { flex-direction: column; }
-    .track::before { display: none; }
     .stage { width: 100%; min-height: 0; }
-    .yr { margin-bottom: 12px; }
+    .yr { margin-bottom: 8px; }
     .bar { display: none; }
   }
 </style>

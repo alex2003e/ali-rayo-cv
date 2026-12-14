@@ -1,15 +1,16 @@
 ---
 import { stack } from "../data/site";
 import Tech from "./Tech.astro";
+import Fig from "./Fig.astro";
 ---
 
 <section id="stack" class="band sk" aria-labelledby="t-stack">
   <div class="wrap">
-    <h2 id="t-stack" class="reveal">Con qué <span class="grad">trabajo</span></h2>
+    <div class="ttl reveal"><Fig word="Stack" text="Con qué trabajo" id="t-stack" /></div>
     {
       stack.map((g) => (
         <div class="group reveal">
-          <h3>{g.group}</h3>
+          <h3>{g.group.toLowerCase()}</h3>
           <div class="tiles">{g.items.map((t) => <Tech name={t} size="tile" />)}</div>
         </div>
       ))
@@ -18,9 +19,10 @@ import Tech from "./Tech.astro";
 </section>
 
 <style>
-  h2 { margin-bottom: clamp(32px, 4vw, 56px); }
-  .group { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 16px 32px; padding: 28px 0; border-top: 1px solid var(--glass-b); align-items: start; }
-  h3 { font-size: clamp(20px, 1.8vw, 26px); font-stretch: 115%; letter-spacing: -0.02em; line-height: 1.15; }
-  .tiles { display: flex; flex-wrap: wrap; gap: 18px 10px; }
-  @media (max-width: 720px) { .group { grid-template-columns: 1fr; } .tiles :global(.tile) { width: 80px; } .tiles :global(.tile .ico), .tiles :global(.tile .mono) { width: 60px; height: 60px; padding: 13px; } }
+  .ttl { width: min(260px, 70%); margin-bottom: clamp(28px, 4vw, 48px); }
+  .group { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 16px 32px; padding: 26px 0; border-top: 1px dashed var(--line); align-items: start; }
+  h3 { font-size: 15px; color: var(--cyan); }
+  h3::before { content: "$ "; color: var(--dim); }
+  .tiles { display: flex; flex-wrap: wrap; gap: 20px 12px; }
+  @media (max-width: 720px) { .group { grid-template-columns: 1fr; } .tiles :global(.tile) { width: 82px; } .tiles :global(.tile .ico), .tiles :global(.tile .mono) { width: 58px; height: 58px; padding: 12px; } }
 </style>

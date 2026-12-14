@@ -1,5 +1,5 @@
 ---
-import "@fontsource-variable/archivo/wdth.css";
+import "@fontsource-variable/martian-mono/wdth.css";
 import "../styles/global.css";
 import Starfield from "../components/Starfield.astro";
 
@@ -26,5 +26,28 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   <body>
     <Starfield />
     <slot />
+    <script>
+      // Escala cada bloque ASCII [data-fit=columnas] para que llene su contenedor sin desbordar.
+      const probe = document.createElement("span");
+      probe.textContent = "0".repeat(100);
+      probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre;font-size:100px";
+      const fit = () => {
+        for (const pre of document.querySelectorAll<HTMLElement>("pre[data-fit]")) {
+          const box = (pre.closest(".fitbox") as HTMLElement) || pre.parentElement!;
+          const cols = Number(pre.dataset.fit);
+          probe.style.fontFamily = getComputedStyle(pre).fontFamily;
+          probe.style.fontVariationSettings = getComputedStyle(pre).fontVariationSettings;
+          box.appendChild(probe);
+          const ratio = probe.getBoundingClientRect().width / 100 / 100;
+          probe.remove();
+          const max = Number(pre.dataset.max || 64), min = Number(pre.dataset.min || 4);
+          const fs = Math.max(min, Math.min(max, box.clientWidth / (cols * ratio)));
+          pre.style.fontSize = `${Math.floor(fs * 10) / 10}px`;
+        }
+      };
+      document.fonts.ready.then(fit);
+      new ResizeObserver(fit).observe(document.body);
+      fit();
+    </script>
   </body>
 </html>

@@ -57,11 +57,13 @@ const accents = flow.nodes.filter((n) => n.accent).map((n) => n.label.split("\n"
 
 <style>
   .diagram { margin: 0; }
-  .fitbox { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .fitbox { overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
   .fitbox::-webkit-scrollbar { height: 4px; }
   .fitbox::-webkit-scrollbar-thumb { background: var(--line); }
   .fitbox::-webkit-scrollbar-track { background: transparent; }
-  .stage { position: relative; width: max-content; }
+  /* Solo en pantallas angostas el diagrama no cabe legible y se desliza de lado. */
+  @media (max-width: 860px) { .fitbox { overflow-x: auto; } }
+  .stage { position: relative; width: max-content; overflow: clip; } /* los paquetes "o" no deben agrandar el área */
   pre { color: #b9c2ee; }
   .pks { position: absolute; inset: 0; pointer-events: none; font-family: var(--font); font-variation-settings: "wdth" 100; line-height: 1.12; }
   .pks :global(span) { position: absolute; left: 0; top: 0; color: var(--sun); font-weight: 700; text-shadow: 0 0 8px var(--sun); line-height: 1.12; transition: transform 0.05s linear; }

@@ -7,7 +7,7 @@
 </header>
 
 <style>
-  .nav { position: fixed; inset: 0 0 auto 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px 18px; padding: 14px max(4vw, 18px); background: rgba(5, 6, 15, 0.82); border-bottom: 1px dashed var(--line); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); flex-wrap: wrap; font-size: 13px; }
+  .nav { position: fixed; inset: 0 0 auto 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px 18px; padding: 14px max(4vw, 18px); background: rgba(5, 6, 15, 0.9); border-bottom: 1px dashed var(--line); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); flex-wrap: wrap; font-size: 13px; }
   .brand { font-weight: 700; text-decoration: none; }
   nav { display: flex; gap: 6px 18px; flex-wrap: wrap; }
   nav a { text-decoration: none; color: var(--mut); }
@@ -16,5 +16,10 @@
   nav a[aria-current="true"] { color: var(--ink); }
   nav a[aria-current="true"]::before { content: "> "; color: var(--sun); }
   .prog { position: absolute; left: 0; bottom: -1px; height: 1px; width: 100%; background: var(--cyan); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); box-shadow: 0 0 8px var(--cyan); }
-  @media (max-width: 600px) { nav a:nth-child(3), nav a:nth-child(4) { display: none; } }
+  @media (max-width: 600px) {
+    .nav { background: rgba(5, 6, 15, 0.97); flex-wrap: nowrap; flex-direction: column; align-items: stretch; gap: 6px; padding-block: 10px 8px; }
+    nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 16px; padding-bottom: 2px; mask-image: linear-gradient(90deg, #000 85%, transparent); }
+    nav::-webkit-scrollbar { display: none; }
+    nav a { white-space: nowrap; flex: none; }
+  }
 </style>

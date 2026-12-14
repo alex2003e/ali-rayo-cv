@@ -49,7 +49,14 @@
     const y = scrollY + innerHeight * 0.35;
     let cur = "";
     for (const s of secs) if (s.offsetTop <= y) cur = s.id;
-    for (const a of links) a.setAttribute("aria-current", String(a.hash === "#" + cur));
+    for (const a of links) {
+      const on = a.hash === "#" + cur;
+      if (on && a.getAttribute("aria-current") !== "true") {
+        const nav = a.parentElement!;
+        if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: a.offsetLeft - nav.offsetLeft - 12, behavior: "smooth" });
+      }
+      a.setAttribute("aria-current", String(on));
+    }
     const max = document.documentElement.scrollHeight - innerHeight;
     prog?.style.setProperty("--p", String(max > 0 ? scrollY / max : 0));
   };

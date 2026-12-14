@@ -24,11 +24,17 @@ const nameCols = Math.max(...fig.name.map((l) => l.length));
         <a class="btn" href={`${base}${contact.cv}`}>descargar cv</a>
       </div>
     </div>
-    <figure class="pic">
-      <pre class="frame top" aria-hidden="true">+-- ali.jpg ---------------------------+</pre>
-      <img src={`${base}ali.jpg`} alt="Retrato de Ali Rayo" width="560" height="718" />
-      <pre class="frame bot" aria-hidden="true">+-------------------- 560x718 --------+</pre>
-    </figure>
+    <aside class="status box" aria-label="Resumen">
+      <p class="cmt">$ cat estado.txt</p>
+      <dl>
+        <div><dt>rol</dt><dd>backend semi-senior</dd></div>
+        <div><dt>experiencia</dt><dd>4,5 años en producción</dd></div>
+        <div><dt>stack</dt><dd>NestJS · Python · AWS</dd></div>
+        <div><dt>ubicación</dt><dd>Medellín, Colombia</dd></div>
+        <div><dt>modalidad</dt><dd>remoto o híbrido</dd></div>
+        <div><dt>estado</dt><dd class="ok">disponible<span class="blink"></span></dd></div>
+      </dl>
+    </aside>
   </div>
 </section>
 
@@ -37,7 +43,7 @@ const nameCols = Math.max(...fig.name.map((l) => l.length));
   // Galaxia de caracteres alrededor del retrato.
   const cv = document.getElementById("galaxy") as HTMLCanvasElement;
   const g = cv.getContext("2d")!;
-  const pic = document.querySelector<HTMLElement>(".hero .pic")!;
+  const pic = document.querySelector<HTMLElement>(".hero .status")!;
   const CH = ".:-=+*o#%@";
   const COL = ["#c8d0ff", "#59e3ff", "#8e97c4", "#ff4fd8", "#ffcf3f"];
   type P = { r: number; arm: number; off: number; ch: string; c: string; s: number };
@@ -56,7 +62,7 @@ const nameCols = Math.max(...fig.name.map((l) => l.length));
     g.clearRect(0, 0, W, H);
     const pr = pic.getBoundingClientRect(), cr = cv.getBoundingClientRect();
     const cx = pr.left - cr.left + pr.width / 2, cy = pr.top - cr.top + pr.height * 0.45;
-    const R = Math.max(pr.width, 260) * 0.95;
+    const R = Math.max(pr.width, 300) * 1.05;
     const rot = reduce ? 0 : t / 30000;
     for (const p of pts) {
       const a = p.arm * 2.094 + p.r * 4.6 + p.off + rot * (1.5 - p.r);
@@ -86,9 +92,13 @@ const nameCols = Math.max(...fig.name.map((l) => l.length));
   .lede { margin: 0; max-width: 58ch; color: #cdd3f5; }
   .cta { display: flex; gap: 10px; flex-wrap: wrap; }
   .pic { margin: 0; position: relative; }
-  .pic { justify-self: center; width: min(360px, 100%); }
-  .pic img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 20%; border: 1px dashed var(--line); filter: contrast(1.05); box-shadow: 0 0 80px -30px rgba(89, 227, 255, 0.6); }
-  .frame { margin: 0; font: 12px/1.4 var(--font); color: var(--dim); white-space: pre; overflow: hidden; }
-  .frame.top { margin-bottom: 6px; } .frame.bot { margin-top: 6px; text-align: right; }
-  @media (max-width: 900px) { .inner { grid-template-columns: 1fr; } .pic { max-width: 440px; } }
+  .status { justify-self: end; width: min(400px, 100%); font-size: 14px; background: rgba(5, 6, 15, 0.94); }
+  .status .cmt { margin: 0 0 12px; }
+  dl { margin: 0; display: grid; gap: 8px; }
+  dl div { display: grid; grid-template-columns: 13ch minmax(0, 1fr); gap: 10px; }
+  dt { color: var(--dim); }
+  dt::after { content: ":"; }
+  dd { margin: 0; color: var(--ink); }
+  .ok { color: var(--sun); }
+  @media (max-width: 900px) { .inner { grid-template-columns: 1fr; } .status { justify-self: start; } }
 </style>

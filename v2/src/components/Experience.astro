@@ -3,13 +3,11 @@ import { companies } from "../data/site";
 import Tech from "./Tech.astro";
 import Diagram from "./Diagram.astro";
 import Fig from "./Fig.astro";
-import SolarSystem from "./SolarSystem.astro";
 import MigrationHP from "./MigrationHP.astro";
 import MigrationMV from "./MigrationMV.astro";
 ---
 
 <section id="experiencia" class="band" aria-labelledby="t-exp">
-  <SolarSystem sun="*" planets={companies.map((c, i) => ({ label: c.name, ch: i === 0 ? "O" : "o", color: (["sun", "cyan", "mag"] as const)[i % 3] }))} />
   <div class="wrap">
     <div class="hd">
       <div class="ttl reveal"><Fig word="Experiencia" text="Experiencia" id="t-exp" /></div>

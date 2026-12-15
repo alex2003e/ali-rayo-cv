@@ -2,11 +2,9 @@
 import { stack } from "../data/site";
 import Tech from "./Tech.astro";
 import Fig from "./Fig.astro";
-import SolarSystem from "./SolarSystem.astro";
 ---
 
 <section id="stack" class="band sk" aria-labelledby="t-stack">
-  <SolarSystem sun="{}" planets={[{ label: "NestJS", color: "mag" }, { label: "Python", color: "sun" }, { label: "AWS", color: "sun" }, { label: "PostgreSQL", color: "cyan" }, { label: "Docker", color: "cyan" }, { label: "Terraform", color: "mag" }]} />
   <div class="wrap">
     <div class="ttl reveal"><Fig word="Stack" text="Con qué trabajo" id="t-stack" /></div>
     {

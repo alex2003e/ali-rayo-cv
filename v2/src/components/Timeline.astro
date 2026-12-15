@@ -2,14 +2,12 @@
 import { stages } from "../data/site";
 import Tech from "./Tech.astro";
 import Fig from "./Fig.astro";
-import SolarSystem from "./SolarSystem.astro";
 import figlet from "figlet";
 const yearArt = (y: string) => figlet.textSync(y, { font: "Standard" }).split("\n").map((l) => l.replace(/\s+$/, "")).filter((l, i, a) => l.trim() || i < a.length - 1);
 ---
 
 <section id="trayectoria" class="tl" aria-labelledby="t-tl">
   <div class="pin">
-    <SolarSystem sun="@" top="40px" planets={[{ label: "SENA", ch: "o", color: "ink" }, { label: "Mercadeo Virtual", ch: "o", color: "cyan" }, { label: "Freelance", ch: "o", color: "mag" }, { label: "Home Power", ch: "O", color: "sun" }, { label: "Agentes de IA", ch: "*", color: "cyan" }]} />
     <div class="head wrap"><div class="ttl"><Fig word="Trayectoria" text="Trayectoria" id="t-tl" /></div><p class="cmt">// del SENA a la nube y a los agentes de IA</p></div>
     <div class="track" id="track">
       {

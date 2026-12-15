@@ -21,7 +21,7 @@ body { margin: 0; background: transparent; color: var(--ink); font: 15px/1.7 var
 h1, h2, h3, h4, h5 { margin: 0; font-weight: 700; line-height: 1.15; text-wrap: balance; }
 a { color: inherit; }
 .wrap { max-width: 1320px; margin: 0 auto; padding: 0 max(4vw, 18px); }
-.band { padding-block: clamp(72px, 10vw, 140px); position: relative; }
+.band { padding-block: clamp(72px, 10vw, 140px); position: relative; isolation: isolate; }
 .art { margin: 0; font: inherit; white-space: pre; line-height: 1.12; font-variation-settings: "wdth" 100; overflow: hidden; }
 .fitbox { display: block; width: 100%; }
 .cmt { color: var(--dim); }

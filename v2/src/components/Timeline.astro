@@ -2,12 +2,14 @@
 import { stages } from "../data/site";
 import Tech from "./Tech.astro";
 import Fig from "./Fig.astro";
+import SolarSystem from "./SolarSystem.astro";
 import figlet from "figlet";
 const yearArt = (y: string) => figlet.textSync(y, { font: "Standard" }).split("\n").map((l) => l.replace(/\s+$/, "")).filter((l, i, a) => l.trim() || i < a.length - 1);
 ---
 
 <section id="trayectoria" class="tl" aria-labelledby="t-tl">
   <div class="pin">
+    <SolarSystem sun="@" top="40px" planets={[{ label: "SENA", ch: "o", color: "ink" }, { label: "Mercadeo Virtual", ch: "o", color: "cyan" }, { label: "Freelance", ch: "o", color: "mag" }, { label: "Home Power", ch: "O", color: "sun" }, { label: "Agentes de IA", ch: "*", color: "cyan" }]} />
     <div class="head wrap"><div class="ttl"><Fig word="Trayectoria" text="Trayectoria" id="t-tl" /></div><p class="cmt">// del SENA a la nube y a los agentes de IA</p></div>
     <div class="track" id="track">
       {
@@ -38,9 +40,12 @@ const yearArt = (y: string) => figlet.textSync(y, { font: "Standard" }).split("\
     const dist = track.scrollWidth - innerWidth + 80;
     sec.style.height = `${innerHeight + dist}px`;
     sec.dataset.dist = String(dist);
+    sec.style.setProperty("--dist", `${dist}px`);
   };
+  // Con soporte de animaciones ligadas al scroll, el CSS mueve la pista y la barra; aquí solo se mide la distancia.
+  const cssDriven = CSS.supports("animation-timeline: view()");
   const onScroll = () => {
-    if (!pinOK()) return;
+    if (!pinOK() || cssDriven) return;
     const r = sec.getBoundingClientRect();
     const dist = Number(sec.dataset.dist || 0);
     const k = Math.min(1, Math.max(0, -r.top / dist));
@@ -54,8 +59,8 @@ const yearArt = (y: string) => figlet.textSync(y, { font: "Standard" }).split("\
 
 <style>
   .tl { position: relative; }
-  .pin { position: sticky; top: 0; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 32px; overflow: hidden; padding-block: 90px 40px; }
-  .head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; width: 100%; }
+  .pin { isolation: isolate; position: sticky; top: 0; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 32px; overflow: hidden; padding-block: 90px 40px; }
+  .head { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; width: 100%; }
   .ttl { width: min(560px, 100%); }
   .head p { margin: 0; }
   .track { display: flex; gap: 22px; padding-inline: max(4vw, 18px); will-change: transform; }

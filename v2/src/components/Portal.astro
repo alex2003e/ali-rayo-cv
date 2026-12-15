@@ -74,13 +74,94 @@
     requestAnimationFrame(frame);
   };
 
-  if (!reduce) {
+  // Donde el navegador soporta animaciones ligadas al scroll, el CSS de abajo hace todo sin JavaScript
+  // y avanza exactamente con el scroll. Este código queda solo como respaldo para los demás navegadores.
+  const cssDriven = CSS.supports("animation-timeline: view()");
+  if (cssDriven) document.documentElement.classList.add("sd");
+  if (!reduce && !cssDriven) {
     size(); measure();
     addEventListener("resize", () => { size(); measure(); });
     new ResizeObserver(measure).observe(document.body);
     requestAnimationFrame(frame);
   }
 </script>
+
+<!-- Sin procesar: el minificador une estas propiedades en una forma que Chrome no reconoce. -->
+<style is:inline>
+  @property --pr { syntax: "<length>"; inherits: false; initial-value: 0px; }
+  @property --ra { syntax: "<number>"; inherits: false; initial-value: 0; }
+  @property --rot { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Cada sección se queda arriba mientras se abre un círculo desde el centro de la pantalla.
+       El desplazamiento compensa exactamente el scroll (de -80vh a 0), así que no hay saltos. */
+    html.sd :is(#trayectoria, #experiencia, #propios, #stack) {
+      position: relative; z-index: 2;
+      animation-name: portal-open; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both;
+      animation-timeline: view(block 0px);
+      animation-range: entry 20% entry 100%;
+    }
+    /* Contacto es más bajo que la pantalla: se abre en su sitio al llegar al final. */
+    html.sd #contacto {
+      position: relative; z-index: 2;
+      animation-name: portal-last; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both;
+      animation-timeline: view(block 0px);
+      animation-range: entry 0% entry 100%;
+    }
+    html.sd :is(#trayectoria, #experiencia, #propios, #stack, #contacto)::after {
+      /* El anillo anima sus propias variables con la línea de tiempo de su sección,
+         para que no se recalcule el estilo de todo lo que hay dentro. */
+      animation-name: ring; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both;
+      animation-timeline: --exit; animation-range: entry 20% entry 100%;
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 100vh; pointer-events: none; z-index: 50; /* solo el alto de la pantalla: pintar menos */
+      opacity: var(--ra);
+      background: radial-gradient(circle at 50% 50vh, transparent calc(var(--pr) - 7px), rgba(89, 227, 255, 0.75) calc(var(--pr) - 2px), rgba(255, 207, 63, 0.8) calc(var(--pr) - 1px), transparent var(--pr));
+      -webkit-mask: repeating-conic-gradient(from var(--rot) at 50% 50vh, #000 0 0.9deg, transparent 0.9deg 2.4deg);
+              mask: repeating-conic-gradient(from var(--rot) at 50% 50vh, #000 0 0.9deg, transparent 0.9deg 2.4deg);
+    }
+    html.sd #contacto::after {
+      height: 100%; animation-range: entry 0% entry 100%;
+      background: radial-gradient(circle at 50% 50%, transparent calc(var(--pr) - 7px), rgba(89, 227, 255, 0.75) calc(var(--pr) - 2px), rgba(255, 207, 63, 0.8) calc(var(--pr) - 1px), transparent var(--pr));
+      -webkit-mask: repeating-conic-gradient(from var(--rot) at 50% 50%, #000 0 0.9deg, transparent 0.9deg 2.4deg);
+              mask: repeating-conic-gradient(from var(--rot) at 50% 50%, #000 0 0.9deg, transparent 0.9deg 2.4deg);
+    }
+    /* La sección anterior se desvanece cuando el portal ya va por la mitad. */
+    html.sd .hero-track, html.sd #stack > *, html.sd #trayectoria > *, html.sd #experiencia > *, html.sd #propios > * {
+      animation-name: portal-fade; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both;
+      animation-timeline: --exit;
+      animation-range: exit 44% exit 88%;
+    }
+    html.sd :is(.hero-track, #experiencia, #propios, #stack, #contacto) { view-timeline: --exit block; view-timeline-inset: 0px; }
+    /* Trayectoria también define su propia línea de tiempo para la pista horizontal. */
+    html.sd #trayectoria { view-timeline: --exit block, --tl block; view-timeline-inset: 0px, 0px; }
+  }
+  /* El recorte se quita al terminar: un círculo fijo cortaría las secciones más altas que la pantalla. */
+  @keyframes portal-open {
+    0% { transform: translateY(-80vh); clip-path: circle(0px at 50% 50vh); background-color: #05060f; }
+    85% { }
+    99.8% { transform: translateY(0); clip-path: circle(80vmax at 50% 50vh); background-color: #05060f; }
+    100% { transform: none; clip-path: none; background-color: transparent; }
+  }
+  @keyframes portal-last {
+    0% { clip-path: circle(0px at 50% 50%); background-color: #05060f; }
+    85% { }
+    99.8% { clip-path: circle(80vmax at 50% 50%); background-color: #05060f; }
+    100% { clip-path: none; background-color: transparent; }
+  }
+  /* Pista horizontal de Trayectoria ligada al scroll. */
+  @media (min-width: 821px) and (prefers-reduced-motion: no-preference) {
+    html.sd .tl #track { animation-name: tl-move; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --tl; animation-range: contain 0% contain 100%; }
+    html.sd .tl #tlbar i { animation-name: tl-bar; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --tl; animation-range: contain 0% contain 100%; }
+    html.sd #trayectoria:not(.x) { view-timeline: --exit block, --tl block; view-timeline-inset: 0px, 0px; }
+  }
+  @keyframes tl-move { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(calc(var(--dist, 0px) * -1), 0, 0); } }
+  @keyframes tl-bar { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes ring {
+    0% { --pr: 0px; --ra: 1; --rot: 0deg; }
+    85% { --ra: 1; }
+    100% { --pr: 80vmax; --ra: 0; --rot: 90deg; }
+  }
+  @keyframes portal-fade { from { opacity: 1; } to { opacity: 0; } }
+</style>
 
 <style>
   .ring { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 15; pointer-events: none; }

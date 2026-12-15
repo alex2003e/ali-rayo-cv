@@ -3,11 +3,13 @@ import { companies } from "../data/site";
 import Tech from "./Tech.astro";
 import Diagram from "./Diagram.astro";
 import Fig from "./Fig.astro";
+import SolarSystem from "./SolarSystem.astro";
 import MigrationHP from "./MigrationHP.astro";
 import MigrationMV from "./MigrationMV.astro";
 ---
 
 <section id="experiencia" class="band" aria-labelledby="t-exp">
+  <SolarSystem sun="*" planets={companies.map((c, i) => ({ label: c.name, ch: i === 0 ? "O" : "o", color: (["sun", "cyan", "mag"] as const)[i % 3] }))} />
   <div class="wrap">
     <div class="hd">
       <div class="ttl reveal"><Fig word="Experiencia" text="Experiencia" id="t-exp" /></div>
@@ -183,7 +185,7 @@ import MigrationMV from "./MigrationMV.astro";
 </script>
 
 <style>
-  .hd { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: end; margin-bottom: clamp(32px, 4vw, 56px); }
+  .hd { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin-bottom: clamp(32px, 4vw, 56px); }
   .ttl { width: min(600px, 100%); }
   .hd p { margin: 0; color: var(--dim); max-width: 52ch; }
   .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: clamp(32px, 4vw, 56px); }

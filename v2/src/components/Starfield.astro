@@ -1,11 +1,13 @@
 <canvas id="stars" aria-hidden="true"></canvas>
 
 <script>
+  import { makeAtlas } from "../lib/glyphs";
   const c = document.getElementById("stars") as HTMLCanvasElement;
   const ctx = c.getContext("2d")!;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const CH = [".", ".", ".", "·", "+", "*"];
   type S = { x: number; y: number; z: number; ch: string; tw: number };
+  const atlas = makeAtlas(CH, ["#c8d0ff", "#59e3ff"], 30);
   let W = 0, H = 0, stars: S[] = [], sy = 0;
   const resize = () => {
     const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -14,17 +16,17 @@
     stars = Array.from({ length: Math.round((W * H) / 5200) }, () => ({ x: Math.random() * W, y: Math.random() * H * 3, z: Math.random(), ch: CH[Math.floor(Math.random() * CH.length)], tw: Math.random() * 6.28 }));
   };
   const draw = (t: number) => {
+    if (!reduce) requestAnimationFrame(draw);
     ctx.clearRect(0, 0, W, H);
-    ctx.textBaseline = "middle";
     for (const s of stars) {
       const y = (((s.y - sy * (0.06 + s.z * 0.22)) % (H * 3)) + H * 3) % (H * 3);
       if (y > H) continue;
-      const a = 0.18 + s.z * 0.45 + (reduce ? 0 : Math.sin(t / 800 + s.tw) * 0.15);
-      ctx.fillStyle = s.z > 0.93 ? `rgba(89,227,255,${a})` : `rgba(200,208,255,${a})`;
-      ctx.font = `${9 + s.z * 6}px ui-monospace, monospace`;
-      ctx.fillText(s.ch, s.x, y);
+      const sp = atlas.get(s.ch, s.z > 0.93 ? "#59e3ff" : "#c8d0ff");
+      const k = (9 + s.z * 6) / atlas.base, w = sp.w * k, h = sp.h * k;
+      ctx.globalAlpha = Math.max(0, Math.min(1, 0.18 + s.z * 0.45 + (reduce ? 0 : Math.sin(t / 800 + s.tw) * 0.15)));
+      ctx.drawImage(sp.img, s.x - w / 2, y - h / 2, w, h);
     }
-    if (!reduce) requestAnimationFrame(draw);
+    ctx.globalAlpha = 1;
   };
   addEventListener("resize", resize);
   addEventListener("scroll", () => { sy = scrollY; if (reduce) draw(0); }, { passive: true });

@@ -1,11 +1,14 @@
 ---
 import { contact } from "../data/site";
 import Fig from "./Fig.astro";
+import SolarSystem from "./SolarSystem.astro";
 ---
 
 <footer id="contacto" aria-labelledby="t-con">
+  <SolarSystem sun=">" top="40px" planets={[{ label: "correo", ch: "@", color: "sun" }, { label: "GitHub", color: "cyan" }, { label: "LinkedIn", color: "cyan" }]} />
   <div class="wrap">
     <div class="ttl"><Fig word="contact" text="Hablemos" id="t-con" /></div>
+    <p class="motto"><span class="cmt">$ echo $LEMA</span><br /><strong>Sigue, persiste y consigue.</strong></p>
     <p class="cmt">// ¿construimos algo juntos?</p>
     <a class="mail" href={`mailto:${contact.email}`}>{contact.email.split("@")[0]}@<wbr />{contact.email.split("@")[1]}</a>
     <div class="links">
@@ -32,7 +35,9 @@ import Fig from "./Fig.astro";
 </script>
 
 <style>
-  footer { border-top: 1px dashed var(--line); background: rgba(5, 6, 15, 0.6); }
+  .motto { margin: 0 0 18px; font-size: clamp(16px, 1.8vw, 22px); line-height: 1.5; }
+  .motto strong { color: var(--sun); text-shadow: 0 0 16px rgba(255, 207, 63, 0.45); }
+  footer { position: relative; isolation: isolate; border-top: 1px dashed var(--line); background: rgba(5, 6, 15, 0.6); }
   .wrap { padding-block: clamp(72px, 10vw, 140px) 40px; display: grid; gap: 22px; }
   .ttl { width: min(520px, 100%); color: var(--cyan); }
   .wrap > p { margin: 0; }

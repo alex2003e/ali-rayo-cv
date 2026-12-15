@@ -77,7 +77,37 @@
   // Donde el navegador soporta animaciones ligadas al scroll, el CSS de abajo hace todo sin JavaScript
   // y avanza exactamente con el scroll. Este código queda solo como respaldo para los demás navegadores.
   const cssDriven = CSS.supports("animation-timeline: view()");
-  if (cssDriven) document.documentElement.classList.add("sd");
+  if (cssDriven) {
+    document.documentElement.classList.add("sd");
+    // Un planeta de caracteres por sección, dibujado una sola vez como imagen.
+    const COLS: Record<string, string> = { trayectoria: "#59e3ff", experiencia: "#ffcf3f", propios: "#ff4fd8", stack: "#8fe9ff", contacto: "#c8d0ff" };
+    const RAMP = " .:-=+*#%@";
+    const draw = (col: string) => {
+      const N = 900, c = document.createElement("canvas"); c.width = N; c.height = N;
+      const p = c.getContext("2d")!;
+      p.fillStyle = "#05060f"; p.beginPath(); p.arc(N / 2, N / 2, N / 2, 0, Math.PI * 2); p.fill();
+      const cell = 18, R = N / 2 - 2;
+      p.font = `${cell * 1.15}px ui-monospace, monospace`; p.textAlign = "center"; p.textBaseline = "middle"; p.fillStyle = col;
+      const L = [-0.55, -0.6, 0.58], ln = Math.hypot(...L);
+      for (let y = -R + cell / 2; y < R; y += cell) for (let x = -R + cell / 2; x < R; x += cell) {
+        const d = x * x + y * y; if (d > R * R) continue;
+        const nx = x / R, ny = y / R, nz = Math.sqrt(1 - d / (R * R));
+        const lit = Math.max(0, (nx * L[0] + ny * L[1] + nz * L[2]) / ln);
+        const v = Math.min(1, Math.max(0, lit * 0.95 + 0.12 * Math.sin(ny * 9 + Math.sin(nx * 3) * 1.5) + 0.08));
+        p.globalAlpha = 0.3 + 0.7 * v;
+        p.fillText(RAMP[Math.max(1, Math.round(v * (RAMP.length - 1)))], N / 2 + x, N / 2 + y);
+      }
+      p.globalAlpha = 0.9; p.strokeStyle = col; p.lineWidth = 3; p.setLineDash([6, 10]);
+      p.beginPath(); p.arc(N / 2, N / 2, N / 2 - 3, 0, Math.PI * 2); p.stroke();
+      return c.toDataURL("image/png");
+    };
+    for (const sec of secs) {
+      const el = document.createElement("div");
+      el.className = "planet"; el.setAttribute("aria-hidden", "true");
+      el.style.backgroundImage = `url(${draw(COLS[sec.id] ?? "#c8d0ff")})`;
+      sec.prepend(el);
+    }
+  }
   if (!reduce && !cssDriven) {
     size(); measure();
     addEventListener("resize", () => { size(); measure(); });
@@ -88,78 +118,60 @@
 
 <!-- Sin procesar: el minificador une estas propiedades en una forma que Chrome no reconoce. -->
 <style is:inline>
-  @property --pr { syntax: "<length>"; inherits: false; initial-value: 0px; }
-  @property --ra { syntax: "<number>"; inherits: false; initial-value: 0; }
-  @property --rot { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
   @media (prefers-reduced-motion: no-preference) {
-    /* Cada sección se queda arriba mientras se abre un círculo desde el centro de la pantalla.
-       El círculo nace en el borde entre las dos secciones, cuando la nueva llega a la mitad de la pantalla; el desplazamiento compensa exactamente el scroll (de -50vh a 0), así que no hay saltos. */
-    html.sd :is(#trayectoria, #experiencia, #propios, #stack) {
+    /* Cada sección sube con el scroll normal (no se compensa su posición, así no vibra).
+       Un círculo nace en su borde superior y crece; dentro, un planeta de caracteres ocupa el círculo
+       y se disuelve para mostrar el contenido. Todo va ligado al scroll por el navegador. */
+    html.sd :is(#trayectoria, #experiencia, #propios, #stack, #contacto) {
       position: relative; z-index: 2;
       animation-name: portal-open; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both;
       animation-timeline: view(block 0px);
-      animation-range: entry 50% entry 100%;
-    }
-    /* Contacto es más bajo que la pantalla: se abre en su sitio al llegar al final. */
-    html.sd #contacto {
-      position: relative; z-index: 2;
-      animation-name: portal-last; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both;
-      animation-timeline: view(block 0px);
       animation-range: entry 0% entry 100%;
     }
-    html.sd :is(#trayectoria, #experiencia, #propios, #stack, #contacto)::after {
-      /* El anillo anima sus propias variables con la línea de tiempo de su sección,
-         para que no se recalcule el estilo de todo lo que hay dentro. */
-      animation-name: ring; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both;
-      animation-timeline: --exit; animation-range: entry 50% entry 100%;
-      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 100vh; pointer-events: none; z-index: 50; /* solo el alto de la pantalla: pintar menos */
-      opacity: var(--ra);
-      background: radial-gradient(circle at 50% 50vh, transparent calc(var(--pr) - 7px), rgba(89, 227, 255, 0.75) calc(var(--pr) - 2px), rgba(255, 207, 63, 0.8) calc(var(--pr) - 1px), transparent var(--pr));
-      -webkit-mask: repeating-conic-gradient(from var(--rot) at 50% 50vh, #000 0 0.9deg, transparent 0.9deg 2.4deg);
-              mask: repeating-conic-gradient(from var(--rot) at 50% 50vh, #000 0 0.9deg, transparent 0.9deg 2.4deg);
+    html.sd .planet {
+      display: block;
+      animation-name: planet-grow; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both;
+      animation-timeline: --sec;
+      animation-range: entry 0% entry 100%;
     }
-    html.sd #contacto::after {
-      height: 100%; animation-range: entry 0% entry 100%;
-      background: radial-gradient(circle at 50% 50%, transparent calc(var(--pr) - 7px), rgba(89, 227, 255, 0.75) calc(var(--pr) - 2px), rgba(255, 207, 63, 0.8) calc(var(--pr) - 1px), transparent var(--pr));
-      -webkit-mask: repeating-conic-gradient(from var(--rot) at 50% 50%, #000 0 0.9deg, transparent 0.9deg 2.4deg);
-              mask: repeating-conic-gradient(from var(--rot) at 50% 50%, #000 0 0.9deg, transparent 0.9deg 2.4deg);
-    }
-    /* La sección anterior se desvanece cuando el portal ya va por la mitad. */
-    html.sd .hero-track, html.sd #stack > *, html.sd #trayectoria > *, html.sd #experiencia > *, html.sd #propios > * {
+    html.sd :is(#trayectoria, #experiencia, #propios, #stack, #contacto) { view-timeline: --sec block; view-timeline-inset: 0px; }
+    /* La sección anterior se desvanece mientras el portal de la siguiente crece. */
+    html.sd .hero-track, html.sd #stack > :not(.planet), html.sd #trayectoria > :not(.planet), html.sd #experiencia > :not(.planet), html.sd #propios > :not(.planet) {
       animation-name: portal-fade; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both;
       animation-timeline: --exit;
-      animation-range: exit 62% exit 94%;
+      animation-range: exit 55% exit 95%;
     }
-    html.sd :is(.hero-track, #experiencia, #propios, #stack, #contacto) { view-timeline: --exit block; view-timeline-inset: 0px; }
-    /* Trayectoria también define su propia línea de tiempo para la pista horizontal. */
-    html.sd #trayectoria { view-timeline: --exit block, --tl block; view-timeline-inset: 0px, 0px; }
+    html.sd :is(.hero-track, #experiencia, #propios, #stack) { view-timeline: --exit block, --sec block; view-timeline-inset: 0px, 0px; }
+    html.sd .hero-track { view-timeline: --exit block; view-timeline-inset: 0px; }
+    /* Pista horizontal de Trayectoria ligada al scroll. */
+    html.sd #trayectoria { view-timeline: --exit block, --tl block, --sec block; view-timeline-inset: 0px, 0px, 0px; }
   }
-  /* El recorte se quita al terminar: un círculo fijo cortaría las secciones más altas que la pantalla. */
-  @keyframes portal-open {
-    0% { transform: translateY(-50vh); clip-path: circle(0px at 50% 50vh); background-color: #05060f; }
-    85% { }
-    99.8% { transform: translateY(0); clip-path: circle(80vmax at 50% 50vh); background-color: #05060f; }
-    100% { transform: none; clip-path: none; background-color: transparent; }
-  }
-  @keyframes portal-last {
-    0% { clip-path: circle(0px at 50% 50%); background-color: #05060f; }
-    85% { }
-    99.8% { clip-path: circle(80vmax at 50% 50%); background-color: #05060f; }
-    100% { clip-path: none; background-color: transparent; }
-  }
-  /* Pista horizontal de Trayectoria ligada al scroll. */
   @media (min-width: 821px) and (prefers-reduced-motion: no-preference) {
     html.sd .tl #track { animation-name: tl-move; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --tl; animation-range: contain 0% contain 100%; }
     html.sd .tl #tlbar i { animation-name: tl-bar; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --tl; animation-range: contain 0% contain 100%; }
-    html.sd #trayectoria:not(.x) { view-timeline: --exit block, --tl block; view-timeline-inset: 0px, 0px; }
+  }
+  /* El planeta crece por fuera de la sección: que eso nunca ensanche la página. */
+  html.sd, html.sd body, html.sd :is(#trayectoria, #experiencia, #propios, #stack, #contacto) { overflow-x: clip; }
+  .planet { display: none; position: absolute; left: 50%; top: 0; width: 40vmax; height: 40vmax; margin: -20vmax 0 0 -20vmax; border-radius: 50%; background: #05060f center / 100% 100% no-repeat; pointer-events: none; z-index: 30; will-change: transform, opacity; }
+  /* El círculo y el planeta usan el mismo radio en cada punto: 0 → 8vmax → 45vmax → 120vmax. */
+  @keyframes portal-open {
+    0% { clip-path: circle(0px at 50% 0px); }
+    40% { clip-path: circle(8vmax at 50% 0px); }
+    75% { clip-path: circle(45vmax at 50% 0px); }
+    99.8% { clip-path: circle(120vmax at 50% 0px); }
+    100% { clip-path: none; }
+  }
+  @keyframes planet-grow {
+    0% { transform: scale(0); opacity: 1; }
+    40% { transform: scale(0.4); opacity: 1; }
+    58% { opacity: 1; }
+    75% { transform: scale(2.25); opacity: 0.15; }
+    80% { transform: scale(2.6); opacity: 0; visibility: visible; }
+    80.5% { transform: scale(0); opacity: 0; visibility: hidden; }
+    100% { transform: scale(0); opacity: 0; visibility: hidden; }
   }
   @keyframes tl-move { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(calc(var(--dist, 0px) * -1), 0, 0); } }
   @keyframes tl-bar { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-  @keyframes ring {
-    0% { --pr: 0px; --ra: 1; --rot: 0deg; }
-    85% { --ra: 1; }
-    100% { --pr: 80vmax; --ra: 0; --rot: 90deg; }
-  }
   @keyframes portal-fade { from { opacity: 1; } to { opacity: 0; } }
 </style>
 

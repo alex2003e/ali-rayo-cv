@@ -38,7 +38,11 @@
     const full = Math.hypot(W, H) / 2 + 20;
     secs.forEach((s, i) => {
       const top = tops[i] - scrollY; // dónde estaría la sección sin el efecto
-      const k = Math.min(1, Math.max(0, 1 - top / (H * 0.8))); // 0 cuando ya pasó un quinto de pantalla, 1 cuando llega arriba
+      // La última sección no puede subir hasta arriba: su portal termina de abrirse al final de la página.
+      const maxS = document.documentElement.scrollHeight - H;
+      const end = Math.min(tops[i], maxS);
+      const rest = tops[i] - end; // distancia a la que queda del borde superior al terminar
+      const k = Math.min(1, Math.max(0, 1 - (end - scrollY) / (H * 0.8)));
       const prev = prevOf(s);
       if (k <= 0 || k >= 1) {
         s.style.transform = ""; s.style.clipPath = ""; s.style.zIndex = ""; s.style.backgroundColor = "";
@@ -48,11 +52,11 @@
       }
       const r = ease(k) * full;
       // La sección se queda en pantalla mientras se abre, centrada en el portal.
-      s.style.transform = `translateY(${-top}px)`;
+      s.style.transform = `translateY(${-(top - rest)}px)`;
       s.style.zIndex = "2";
       // Fondo opaco solo mientras se abre: dentro del portal no se mezcla con el texto de la sección anterior.
       s.style.backgroundColor = "#05060f";
-      s.style.clipPath = `circle(${r.toFixed(1)}px at 50% ${(H / 2).toFixed(1)}px)`;
+      s.style.clipPath = `circle(${r.toFixed(1)}px at 50% ${(H / 2 - rest).toFixed(1)}px)`;
       if (prev) prev.style.opacity = String(Math.min(1, Math.max(0, 1 - (k - 0.3) / 0.55)).toFixed(3)); // la anterior se lee hasta que el portal ya está abierto
       // Anillo de caracteres en el borde.
       const n = Math.max(24, Math.round((2 * Math.PI * r) / 16));

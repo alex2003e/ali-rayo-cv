@@ -49,6 +49,8 @@
     const y = scrollY + innerHeight * 0.35;
     let cur = "";
     for (const s of secs) if (s.offsetTop <= y) cur = s.id;
+    // Al final de la página la última sección es la actual, aunque no alcance a subir.
+    if (scrollY >= document.documentElement.scrollHeight - innerHeight - 4 && secs.length) cur = secs[secs.length - 1].id;
     for (const a of links) {
       const on = a.hash === "#" + cur;
       if (on && a.getAttribute("aria-current") !== "true") {

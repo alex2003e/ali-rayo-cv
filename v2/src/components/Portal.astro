@@ -93,12 +93,12 @@
   @property --rot { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
   @media (prefers-reduced-motion: no-preference) {
     /* Cada sección se queda arriba mientras se abre un círculo desde el centro de la pantalla.
-       El desplazamiento compensa exactamente el scroll (de -80vh a 0), así que no hay saltos. */
+       El círculo nace en el borde entre las dos secciones, cuando la nueva llega a la mitad de la pantalla; el desplazamiento compensa exactamente el scroll (de -50vh a 0), así que no hay saltos. */
     html.sd :is(#trayectoria, #experiencia, #propios, #stack) {
       position: relative; z-index: 2;
       animation-name: portal-open; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both;
       animation-timeline: view(block 0px);
-      animation-range: entry 20% entry 100%;
+      animation-range: entry 50% entry 100%;
     }
     /* Contacto es más bajo que la pantalla: se abre en su sitio al llegar al final. */
     html.sd #contacto {
@@ -111,7 +111,7 @@
       /* El anillo anima sus propias variables con la línea de tiempo de su sección,
          para que no se recalcule el estilo de todo lo que hay dentro. */
       animation-name: ring; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both;
-      animation-timeline: --exit; animation-range: entry 20% entry 100%;
+      animation-timeline: --exit; animation-range: entry 50% entry 100%;
       content: ""; position: absolute; top: 0; left: 0; right: 0; height: 100vh; pointer-events: none; z-index: 50; /* solo el alto de la pantalla: pintar menos */
       opacity: var(--ra);
       background: radial-gradient(circle at 50% 50vh, transparent calc(var(--pr) - 7px), rgba(89, 227, 255, 0.75) calc(var(--pr) - 2px), rgba(255, 207, 63, 0.8) calc(var(--pr) - 1px), transparent var(--pr));
@@ -128,7 +128,7 @@
     html.sd .hero-track, html.sd #stack > *, html.sd #trayectoria > *, html.sd #experiencia > *, html.sd #propios > * {
       animation-name: portal-fade; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both;
       animation-timeline: --exit;
-      animation-range: exit 44% exit 88%;
+      animation-range: exit 62% exit 94%;
     }
     html.sd :is(.hero-track, #experiencia, #propios, #stack, #contacto) { view-timeline: --exit block; view-timeline-inset: 0px; }
     /* Trayectoria también define su propia línea de tiempo para la pista horizontal. */
@@ -136,7 +136,7 @@
   }
   /* El recorte se quita al terminar: un círculo fijo cortaría las secciones más altas que la pantalla. */
   @keyframes portal-open {
-    0% { transform: translateY(-80vh); clip-path: circle(0px at 50% 50vh); background-color: #05060f; }
+    0% { transform: translateY(-50vh); clip-path: circle(0px at 50% 50vh); background-color: #05060f; }
     85% { }
     99.8% { transform: translateY(0); clip-path: circle(80vmax at 50% 50vh); background-color: #05060f; }
     100% { transform: none; clip-path: none; background-color: transparent; }

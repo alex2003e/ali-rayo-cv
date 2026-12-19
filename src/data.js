@@ -13,8 +13,8 @@ export const ui = {
   h1a: { es: 'Backend sólido.', en: 'Solid backend.' },
   h1b: { es: 'Interfaz con criterio.', en: 'Thoughtful interfaces.' },
   lead: {
-    es: 'Soy Ali Rayo, desarrollador backend y estudiante de último semestre de Ingeniería de Sistemas. Construyo APIs y plataformas con NestJS, Python y AWS, y las pantallas que las usan con HTML, CSS, JavaScript, React y Next.js.',
-    en: 'I’m Ali Rayo, a backend developer in the final year of a Systems Engineering degree. I build APIs and platforms with NestJS, Python and AWS, and the screens that use them with HTML, CSS, JavaScript, React and Next.js.',
+    es: 'Soy Ali Rayo, desarrollador backend y tecnólogo en Análisis y Desarrollo de Sistemas del SENA. Construyo APIs y plataformas con NestJS, Python y AWS, y las pantallas que las usan con HTML, CSS, JavaScript, React y Next.js.',
+    en: 'I’m Ali Rayo, a backend developer and SENA-certified technologist in Systems Analysis and Development. I build APIs and platforms with NestJS, Python and AWS, and the screens that use them with HTML, CSS, JavaScript, React and Next.js.',
   },
   seeWork: { es: 'Ver mi trabajo', en: 'See my work' },
   downloadCv: { es: 'Descargar CV', en: 'Download CV (PDF, Spanish)' },
@@ -190,11 +190,6 @@ export const experience = [
 ];
 
 export const education = [
-  {
-    when: '2026',
-    title: { es: 'Ingeniería de Sistemas · último semestre, próximo a graduarse (grado previsto: dic. 2026)', en: 'B.S. in Systems Engineering · final year, graduating soon (expected Dec. 2026)' },
-    school: 'Universidad del Tolima',
-  },
   {
     when: '2023 · 2020',
     title: { es: 'Tecnólogo y Técnico en Análisis y Desarrollo de Sistemas', en: 'Technologist and Technician in Systems Analysis and Development' },

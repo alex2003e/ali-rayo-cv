@@ -61,7 +61,7 @@ export const companies: Company[] = [
     id: "home-power",
     name: "Home Power Colombia",
     role: "Desarrollador backend semi-senior",
-    dates: "Jul 2025 – hoy",
+    dates: "Jul 2025 – dic 2026",
     sector: "Energía solar",
     summary: "Odoo como plataforma central, microservicios en NestJS para las apps de ventas y clientes, y AWS serverless para lo que corre en segundo plano.",
     metrics: [

@@ -159,7 +159,7 @@ export const layers = [
 
 export const experience = [
   {
-    when: { es: 'Jul 2025 – hoy', en: 'Jul 2025 – present' },
+    when: { es: 'Jul 2025 – dic 2026', en: 'Jul 2025 – Dec 2026' },
     role: { es: 'Desarrollador Backend Semi-Senior', en: 'Semi-Senior Backend Developer' },
     company: 'Home Power Colombia',
     points: [

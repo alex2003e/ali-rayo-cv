@@ -12,7 +12,7 @@ export const companyUi = {
     en: 'Real systems I built and maintain as an employee. The repositories are private; here is what each system does and which part I built.',
   },
   companies: [
-    { id: 'homepower', name: 'Home Power Colombia', when: { es: 'Jul 2025 – hoy · energía solar', en: 'Jul 2025 – present · solar energy' } },
+    { id: 'homepower', name: 'Home Power Colombia', when: { es: 'Jul 2025 – dic 2026 · energía solar', en: 'Jul 2025 – Dec 2026 · solar energy' } },
     { id: 'mv', name: 'Mercadeo Virtual', when: { es: 'Jun 2022 – Ene 2025 · mercadeo', en: 'Jun 2022 – Jan 2025 · marketing' } },
   ],
   chartTitle: { es: 'Mis commits por sistema en Home Power', en: 'My commits per system at Home Power' },
